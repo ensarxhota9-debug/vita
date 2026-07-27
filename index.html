@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vita — Premium Dairy from Kosovo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --blue: #1a56db;
+    --blue-dark: #0f3da3;
+    --blue-deep: #0a1e5c;
+    --blue-light: #e8f0fe;
+    --yellow: #f5b800;
+    --yellow-hover: #e0a800;
+    --text: #111827;
+    --text-light: #6b7280;
+    --white: #ffffff;
+    --border: rgba(0,0,0,0.06);
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .icon-sm { width: 18px; height: 18px; }
+  .icon-md { width: 22px; height: 22px; }
+  .icon-lg { width: 44px; height: 44px; }
+  .icon-xl { width: 52px; height: 52px; }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 80px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-img { height: 34px; width: auto; }
+  .nav-links { display: flex; gap: 36px; align-items: center; }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 500;
+    font-size: 13.5px;
+    letter-spacing: -0.2px;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: var(--yellow);
+    border-radius: 1px;
+    transition: width 0.25s;
+  }
+  .nav-links a:hover { color: var(--blue); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    font-family: 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(26,86,219,0.25);
+  }
+  .btn-primary:hover {
+    background: var(--blue-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(26,86,219,0.35);
+  }
+  .btn-yellow {
+    background: var(--yellow);
+    color: var(--blue-deep);
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(245,184,0,0.3);
+  }
+  .btn-yellow:hover {
+    background: var(--yellow-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(245,184,0,0.4);
+  }
+  .btn-white {
+    background: #fff;
+    color: var(--blue);
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .btn-white:hover {
+    background: #f8fafc;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 140px 80px 100px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 50%, rgba(26,86,219,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 70% at 80% 30%, rgba(245,184,0,0.05) 0%, transparent 60%),
+      #fff;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(26,86,219,0.04) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -100px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(245,184,0,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-content { flex: 1; position: relative; z-index: 2; max-width: 620px; }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blue-light);
+    color: var(--blue);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 32px;
+  }
+  .hero h1 {
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1.04;
+    letter-spacing: -2.8px;
+    margin-bottom: 24px;
+    color: var(--blue-deep);
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--blue) 0%, #3b82f6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--text-light);
+    margin-bottom: 40px;
+    line-height: 1.7;
+    max-width: 480px;
+  }
+  .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .hero-visual {
+    flex: 0.85;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+  }
+  .hero-visual .hero-img {
+    max-width: 480px;
+    width: 100%;
+    height: auto;
+    border-radius: 24px;
+    box-shadow: 0 30px 70px rgba(10,30,92,0.12);
+  }
+
+  /* ── STATS ── */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 80px;
+    padding: 56px 80px;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat { text-align: center; }
+  .stat-value {
+    font-size: 44px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--blue) 0%, #3b82f6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1.5px;
+  }
+  .stat-label { font-size: 13px; color: var(--text-light); font-weight: 500; margin-top: 4px; }
+
+  /* ── SECTION HEADERS ── */
+  .section-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--blue);
+    margin-bottom: 14px;
+  }
+  .section-h2 {
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+    color: var(--blue-deep);
+  }
+  .section-sub {
+    font-size: 17px;
+    color: var(--text-light);
+    max-width: 520px;
+    margin-bottom: 56px;
+    line-height: 1.7;
+  }
+
+  /* ── PRODUCTS ── */
+  #products {
+    padding: 110px 80px;
+    background:
+      linear-gradient(180deg, #fff 0%, rgba(232,240,254,0.5) 50%, #fff 100%),
+      url('https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=1920&q=70') center/cover no-repeat;
+    max-width: 100%;
+  }
+  #products .section-label,
+  #products .section-h2,
+  #products .section-sub { max-width: 1200px; margin-left: auto; margin-right: auto; }
+  #products .section-h2 { margin-bottom: 16px; }
+  #products .section-sub { max-width: 520px; margin-bottom: 56px; }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .product-card {
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 18px;
+    padding: 36px 28px;
+    text-align: center;
+    border: 1px solid rgba(0,0,0,0.05);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 48px rgba(10,30,92,0.1);
+    background: #fff;
+    border-color: rgba(26,86,219,0.12);
+  }
+  .product-card .prod-icon { margin-bottom: 20px; color: var(--blue); }
+  .product-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--blue-deep); }
+  .product-card p { font-size: 13px; color: var(--text-light); line-height: 1.6; }
+
+  /* ── ABOUT ── */
+  .about-wrapper {
+    position: relative;
+    background:
+      linear-gradient(rgba(10,30,92,0.82), rgba(10,30,92,0.75)),
+      url('https://images.unsplash.com/photo-1500076656116-558758c991c1?w=1920&q=80') center/cover no-repeat;
+    background-attachment: fixed;
+    color: #fff;
+    padding: 120px 80px;
+    margin: 0;
+  }
+  .about {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    gap: 80px;
+    align-items: center;
+  }
+  .about-content { flex: 1; }
+  .about-content .section-label { color: var(--yellow); }
+  .about-content .section-h2 { font-size: 40px; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 24px; color: #fff; }
+  .about-content p { font-size: 16px; line-height: 1.8; margin-bottom: 16px; opacity: 0.88; }
+  .about-visual {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+  .about-visual img {
+    max-width: 460px;
+    width: 100%;
+    border-radius: 20px;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.35);
+    border: 3px solid rgba(255,255,255,0.1);
+  }
+
+  /* ── HERITAGE ── */
+  .heritage-section {
+    padding: 100px 80px;
+    background: #fff;
+  }
+  .heritage-header { text-align: center; margin-bottom: 56px; }
+  .heritage-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .heritage-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 38px 32px;
+    border: 1px solid var(--border);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  .heritage-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--yellow));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .heritage-card:hover::before { opacity: 1; }
+  .heritage-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(10,30,92,0.08);
+    border-color: rgba(26,86,219,0.15);
+  }
+  .heritage-card .h-icon { margin-bottom: 18px; color: var(--blue); }
+  .heritage-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--blue-deep); }
+  .heritage-card p { font-size: 13.5px; color: var(--text-light); line-height: 1.65; }
+
+  /* ── PLAY ── */
+  .play-wrapper {
+    background:
+      linear-gradient(rgba(10,30,92,0.9), rgba(15,61,163,0.88)),
+      url('https://images.unsplash.com/photo-1527153857715-3908f2bfae0e?w=1920&q=80') center/cover no-repeat;
+    background-attachment: fixed;
+    padding: 110px 80px;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .play-wrapper::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(245,184,0,0.08) 0%, transparent 70%);
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+  }
+  .play-content { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; }
+  .play-icon { color: var(--yellow); margin-bottom: 24px; }
+  .play-content .section-h2 { color: #fff; font-size: 42px; }
+  .play-content p { font-size: 17px; opacity: 0.82; margin-bottom: 36px; line-height: 1.7; }
+  .play-content .btn-yellow {
+    font-size: 16px;
+    padding: 16px 40px;
+    box-shadow: 0 8px 28px rgba(245,184,0,0.35);
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,20,50,0.78);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.35);
+    position: relative;
+    width: 1050px;
+    max-width: 95vw;
+    animation: modalIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes modalIn {
+    from { opacity:0; transform: scale(0.94) translateY(24px); }
+    to { opacity:1; transform: scale(1) translateY(0); }
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: rgba(0,0,0,0.06);
+    color: var(--text);
+    border: none;
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: rgba(0,0,0,0.12); }
+  .modal iframe {
+    width: 100%;
+    height: 660px;
+    border: none;
+    display: block;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 40px 80px;
+    background: #f8fafc;
+    color: var(--text-light);
+    font-size: 13.5px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 12px 20px; }
+    .hero { flex-direction: column; padding: 110px 20px 50px; }
+    .hero h1 { font-size: 42px; }
+    .hero-visual .hero-img { max-width: 300px; }
+    .stats-bar { flex-wrap: wrap; gap: 32px; padding: 36px 20px; }
+    .stat-value { font-size: 34px; }
+    #products { padding: 60px 20px; }
+    .section-h2, .about-content .section-h2, .play-content .section-h2 { font-size: 30px; }
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+    .about { flex-direction: column; gap: 40px; }
+    .about-wrapper { padding: 60px 20px; }
+    .heritage-grid { grid-template-columns: 1fr; }
+    .heritage-section { padding: 60px 20px; }
+    .play-wrapper { padding: 60px 20px; }
+    .modal iframe { height: 480px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#"><img src="logo.png" alt="Vita" class="logo-img"></a>
+  <div class="nav-links">
+    <a href="#products">Products</a>
+    <a href="#about">About</a>
+    <a href="#heritage">Heritage</a>
+    <a href="#play">Play</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <svg width="16" height="12" viewBox="0 0 18 14"><rect width="18" height="14" fill="#1A3B8C"/><g fill="#fff" transform="translate(9,2)"><polygon points="4,-4 0.6,-1.5 2,-5.5 0,-3.5 4,-3.5 2,-5.5"/></g></svg>
+      Proudly from Kosovo
+    </div>
+    <h1>Pure milk,<br><span>from our fields</span><br>to your table.</h1>
+    <p>Vita is Kosovo's premier dairy — farm-fresh milk, yogurt, and cheese crafted with generations of tradition in the heart of the Balkans.</p>
+    <div class="hero-buttons">
+      <a href="#products" class="btn btn-primary">Our Products</a>
+      <button class="btn btn-yellow" onclick="openGame()">
+        <svg width="13" height="15" viewBox="0 0 14 16"><path d="M0 0l14 8-14 8z" fill="currentColor"/></svg>
+        Play Cow Clicker
+      </button>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <img src="hero-milk.png" alt="Vita fresh milk" class="hero-img">
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat"><div class="stat-value">12,000+</div><div class="stat-label">Happy Cows</div></div>
+  <div class="stat"><div class="stat-value">50,000L</div><div class="stat-label">Milk Daily</div></div>
+  <div class="stat"><div class="stat-value">300+</div><div class="stat-label">Local Farms</div></div>
+  <div class="stat"><div class="stat-value">Since 1992</div><div class="stat-label">Family Tradition</div></div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="products">
+  <div class="section-label">Products</div>
+  <h2 class="section-h2">From our dairy to you</h2>
+  <p class="section-sub">Every Vita product starts with grass-fed cows grazing on Kosovo's pristine mountain pastures.</p>
+  <div class="products-grid">
+    <div class="product-card">
+      <img src="fresh-milk.png" alt="Fresh Milk" style="width:80px;height:auto;margin-bottom:18px">
+      <h3>Fresh Milk</h3>
+      <p>Whole, semi-skimmed, and skimmed — pasteurized daily for unmatched freshness.</p>
+    </div>
+    <div class="product-card">
+      <img src="yogurt.webp" alt="Traditional Yogurt" style="width:80px;height:auto;margin-bottom:18px">
+      <h3>Traditional Yogurt</h3>
+      <p>Thick, creamy Balkan-style yogurt from our cherished family recipe.</p>
+    </div>
+    <div class="product-card">
+      <img src="cheese.webp" alt="White Cheese" style="width:80px;height:auto;margin-bottom:18px">
+      <h3>White Cheese</h3>
+      <p>Authentic Kosovar djathë i bardhë, brined and aged to perfection.</p>
+    </div>
+    <div class="product-card">
+      <img src="cream.webp" alt="Butter & Cream" style="width:80px;height:auto;margin-bottom:18px">
+      <h3>Butter &amp; Cream</h3>
+      <p>Rich farm butter and fresh cream from the morning's first milking.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="about-wrapper" id="about">
+  <div class="about">
+    <div class="about-content">
+      <div class="section-label">About Vita</div>
+      <h2 class="section-h2">Rooted in Kosovo's soil</h2>
+      <p>Founded in 1992, Vita began as a small family dairy in the rolling hills near Pristina. Three decades later, we work with over 300 local farms across Kosovo to bring the purest milk to families throughout the region.</p>
+      <p>Our cows graze on the mineral-rich grasses of the Sharr Mountains and Kosovo Plain — you can taste the difference in every sip.</p>
+    </div>
+    <div class="about-visual">
+      <img src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=500&q=80" alt="Kosovo mountains">
+    </div>
+  </div>
+</div>
+
+<!-- HERITAGE -->
+<div class="heritage-section" id="heritage">
+  <div class="heritage-header">
+    <div class="section-label">Our Heritage</div>
+    <h2 class="section-h2">Generations of quality</h2>
+  </div>
+  <div class="heritage-grid">
+    <div class="heritage-card">
+      <svg class="h-icon icon-xl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 40L18 16l10 14 6-8 10 18H4z"/>
+        <path d="M34 14l6-10" stroke-width="1.3"/>
+        <circle cx="38" cy="8" r="2" fill="currentColor" stroke="none"/>
+      </svg>
+      <h3>Alpine Pastures</h3>
+      <p>Our cows roam the pristine Sharr Mountains, grazing on mineral-rich grasses at over 1,500m elevation.</p>
+    </div>
+    <div class="heritage-card">
+      <svg class="h-icon icon-xl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 28v10a2 2 0 0 0 2 2h4l4-6M36 28v10a2 2 0 0 1-2 2h-4l-4-6"/>
+        <path d="M18 30l6-4 6 4" stroke-width="1.6"/>
+        <path d="M16 24a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v6H16v-6z" stroke-width="1.6"/>
+      </svg>
+      <h3>Local Farmers</h3>
+      <p>We partner with 300+ family farms across Kosovo, supporting rural communities and traditional practices.</p>
+    </div>
+    <div class="heritage-card">
+      <svg class="h-icon icon-xl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="20" cy="16" r="6"/>
+        <path d="M20 22v18a2 2 0 0 0 2 2h4"/>
+        <path d="M14 4h12M20 10V4"/>
+        <line x1="34" y1="18" x2="40" y2="36" stroke-width="2.2"/>
+      </svg>
+      <h3>Modern Standards</h3>
+      <p>State-of-the-art facilities meet EU quality standards while preserving the taste of tradition.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PLAY -->
+<div class="play-wrapper" id="play">
+  <div class="play-content">
+    <svg class="play-icon" width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6h12M18 6l-6 36h24l-6-36M18 6l2-4h8l2 4"/>
+      <path d="M20 22h8M20 28h8" stroke-width="1.3"/>
+    </svg>
+    <h2 class="section-h2">Cow Clicker</h2>
+    <p>Milk our prize-winning Vita cow! Upgrade your bucket, buy better gear, and see how much milk you can collect.</p>
+    <button class="btn btn-yellow" onclick="openGame()">
+      <svg width="13" height="15" viewBox="0 0 14 16"><path d="M0 0l14 8-14 8z" fill="currentColor"/></svg>
+      Play Now
+    </button>
+  </div>
+</div>
+
+<!-- GAME MODAL -->
+<div class="modal-overlay" id="gameModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeGame()">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/>
+      </svg>
+    </button>
+    <iframe id="gameFrame" src=""></iframe>
+  </div>
+</div>
+
+<footer>
+  &copy; 2026 Vita Dairy Co. &mdash; Pristina, Kosovo. Made with
+  <svg width="14" height="14" viewBox="0 0 16 16" fill="var(--yellow)"><path d="M8 14s-6-3.5-6-7.5A3.5 3.5 0 0 1 8 5a3.5 3.5 0 0 1 6 1.5c0 4-6 7.5-6 7.5z"/></svg>
+  in the heart of the Balkans.
+</footer>
+
+<script>
+function openGame() {
+  document.getElementById('gameFrame').src = 'game.html';
+  document.getElementById('gameModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeGame() {
+  document.getElementById('gameModal').classList.remove('active');
+  document.getElementById('gameFrame').src = '';
+  document.body.style.overflow = '';
+}
+document.getElementById('gameModal').addEventListener('click', function(e) {
+  if (e.target === this) closeGame();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeGame();
+});
+</script>
+</body>
+</html>
