@@ -49,7 +49,23 @@
     border-bottom: 1px solid var(--border);
   }
   .logo-img { height: 34px; width: auto; }
-  .nav-links { display: flex; gap: 36px; align-items: center; }
+  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .lang-btn {
+    background: var(--blue-light);
+    color: var(--blue);
+    border: 1.5px solid rgba(26,86,219,0.2);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: 'Inter', system-ui, sans-serif;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .lang-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .lang-btn.sq { background: #e81123; color: #fff; border-color: #c00; }
+  .lang-btn.sq:hover { background: #c00; }
   .nav-links a {
     text-decoration: none;
     color: var(--text);
@@ -481,10 +497,11 @@
 <nav>
   <a href="#"><img src="logo.png" alt="Vita" class="logo-img"></a>
   <div class="nav-links">
-    <a href="#products">Products</a>
-    <a href="#about">About</a>
-    <a href="#heritage">Heritage</a>
-    <a href="#play">Play</a>
+    <a href="#products" data-i18n="nav.products">Products</a>
+    <a href="#about" data-i18n="nav.about">About</a>
+    <a href="#heritage" data-i18n="nav.heritage">Heritage</a>
+    <a href="#play" data-i18n="nav.play">Play</a>
+    <button class="lang-btn" onclick="toggleLang()" id="langBtn">Shqip</button>
   </div>
 </nav>
 
@@ -492,16 +509,16 @@
 <section class="hero">
   <div class="hero-content">
     <div class="hero-badge">
-      <svg width="16" height="12" viewBox="0 0 18 14"><rect width="18" height="14" fill="#1A3B8C"/><g fill="#fff" transform="translate(9,2)"><polygon points="4,-4 0.6,-1.5 2,-5.5 0,-3.5 4,-3.5 2,-5.5"/></g></svg>
-      Proudly from Kosovo
+          <svg width="16" height="12" viewBox="0 0 18 14"><rect width="18" height="14" fill="#1A3B8C"/><g fill="#fff" transform="translate(9,2)"><polygon points="4,-4 0.6,-1.5 2,-5.5 0,-3.5 4,-3.5 2,-5.5"/></g></svg>
+          <span data-i18n="hero.badge">Proudly from Kosovo</span>
     </div>
-    <h1>Pure milk,<br><span>from our fields</span><br>to your table.</h1>
-    <p>Vita is Kosovo's premier dairy — farm-fresh milk, yogurt, and cheese crafted with generations of tradition in the heart of the Balkans.</p>
+    <h1>Pure milk,<br><span>from our fields</span><br><span data-i18n="hero.subtitle">to your table.</span></h1>
+    <p data-i18n="hero.desc">Vita is Kosovo's premier dairy — farm-fresh milk, yogurt, and cheese crafted with generations of tradition in the heart of the Balkans.</p>
     <div class="hero-buttons">
-      <a href="#products" class="btn btn-primary">Our Products</a>
+      <a href="#products" class="btn btn-primary" data-i18n="hero.products">Our Products</a>
       <button class="btn btn-yellow" onclick="openGame()">
         <svg width="13" height="15" viewBox="0 0 14 16"><path d="M0 0l14 8-14 8z" fill="currentColor"/></svg>
-        Play Cow Clicker
+        <span data-i18n="hero.play">Play Cow Clicker</span>
       </button>
     </div>
   </div>
@@ -512,37 +529,37 @@
 
 <!-- STATS -->
 <div class="stats-bar">
-  <div class="stat"><div class="stat-value">12,000+</div><div class="stat-label">Happy Cows</div></div>
-  <div class="stat"><div class="stat-value">50,000L</div><div class="stat-label">Milk Daily</div></div>
-  <div class="stat"><div class="stat-value">300+</div><div class="stat-label">Local Farms</div></div>
-  <div class="stat"><div class="stat-value">Since 1992</div><div class="stat-label">Family Tradition</div></div>
+  <div class="stat"><div class="stat-value">12,000+</div><div class="stat-label" data-i18n="stats.cows">Happy Cows</div></div>
+  <div class="stat"><div class="stat-value">50,000L</div><div class="stat-label" data-i18n="stats.milk">Milk Daily</div></div>
+  <div class="stat"><div class="stat-value">300+</div><div class="stat-label" data-i18n="stats.farms">Local Farms</div></div>
+  <div class="stat"><div class="stat-value">Since 1992</div><div class="stat-label" data-i18n="stats.tradition">Family Tradition</div></div>
 </div>
 
 <!-- PRODUCTS -->
 <div id="products">
-  <div class="section-label">Products</div>
-  <h2 class="section-h2">From our dairy to you</h2>
-  <p class="section-sub">Every Vita product starts with grass-fed cows grazing on Kosovo's pristine mountain pastures.</p>
+  <div class="section-label" data-i18n="products.label">Products</div>
+  <h2 class="section-h2" data-i18n="products.heading">From our dairy to you</h2>
+  <p class="section-sub" data-i18n="products.sub">Every Vita product starts with grass-fed cows grazing on Kosovo's pristine mountain pastures.</p>
   <div class="products-grid">
     <div class="product-card">
       <img src="fresh-milk.png" alt="Fresh Milk" style="width:80px;height:auto;margin-bottom:18px">
-      <h3>Fresh Milk</h3>
-      <p>Whole, semi-skimmed, and skimmed — pasteurized daily for unmatched freshness.</p>
+      <h3 data-i18n="products.milk">Fresh Milk</h3>
+      <p data-i18n="products.milkDesc">Whole, semi-skimmed, and skimmed — pasteurized daily for unmatched freshness.</p>
     </div>
     <div class="product-card">
       <img src="yogurt.webp" alt="Traditional Yogurt" style="width:80px;height:auto;margin-bottom:18px">
-      <h3>Traditional Yogurt</h3>
-      <p>Thick, creamy Balkan-style yogurt from our cherished family recipe.</p>
+      <h3 data-i18n="products.yogurt">Traditional Yogurt</h3>
+      <p data-i18n="products.yogurtDesc">Thick, creamy Balkan-style yogurt from our cherished family recipe.</p>
     </div>
     <div class="product-card">
       <img src="cheese.webp" alt="White Cheese" style="width:80px;height:auto;margin-bottom:18px">
-      <h3>White Cheese</h3>
-      <p>Authentic Kosovar djathë i bardhë, brined and aged to perfection.</p>
+      <h3 data-i18n="products.cheese">White Cheese</h3>
+      <p data-i18n="products.cheeseDesc">Authentic Kosovar djathë i bardhë, brined and aged to perfection.</p>
     </div>
     <div class="product-card">
       <img src="cream.webp" alt="Butter & Cream" style="width:80px;height:auto;margin-bottom:18px">
-      <h3>Butter &amp; Cream</h3>
-      <p>Rich farm butter and fresh cream from the morning's first milking.</p>
+      <h3 data-i18n="products.butter">Butter &amp; Cream</h3>
+      <p data-i18n="products.butterDesc">Rich farm butter and fresh cream from the morning's first milking.</p>
     </div>
   </div>
 </div>
@@ -551,10 +568,10 @@
 <div class="about-wrapper" id="about">
   <div class="about">
     <div class="about-content">
-      <div class="section-label">About Vita</div>
-      <h2 class="section-h2">Rooted in Kosovo's soil</h2>
-      <p>Founded in 1992, Vita began as a small family dairy in the rolling hills near Pristina. Three decades later, we work with over 300 local farms across Kosovo to bring the purest milk to families throughout the region.</p>
-      <p>Our cows graze on the mineral-rich grasses of the Sharr Mountains and Kosovo Plain — you can taste the difference in every sip.</p>
+      <div class="section-label" data-i18n="about.label">About Vita</div>
+      <h2 class="section-h2" data-i18n="about.heading">Rooted in Kosovo's soil</h2>
+      <p data-i18n="about.p1">Founded in 1992, Vita began as a small family dairy in the rolling hills near Pristina. Three decades later, we work with over 300 local farms across Kosovo to bring the purest milk to families throughout the region.</p>
+      <p data-i18n="about.p2">Our cows graze on the mineral-rich grasses of the Sharr Mountains and Kosovo Plain — you can taste the difference in every sip.</p>
     </div>
     <div class="about-visual">
       <img src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=500&q=80" alt="Kosovo mountains">
@@ -565,8 +582,8 @@
 <!-- HERITAGE -->
 <div class="heritage-section" id="heritage">
   <div class="heritage-header">
-    <div class="section-label">Our Heritage</div>
-    <h2 class="section-h2">Generations of quality</h2>
+    <div class="section-label" data-i18n="heritage.label">Our Heritage</div>
+    <h2 class="section-h2" data-i18n="heritage.heading">Generations of quality</h2>
   </div>
   <div class="heritage-grid">
     <div class="heritage-card">
@@ -575,8 +592,8 @@
         <path d="M34 14l6-10" stroke-width="1.3"/>
         <circle cx="38" cy="8" r="2" fill="currentColor" stroke="none"/>
       </svg>
-      <h3>Alpine Pastures</h3>
-      <p>Our cows roam the pristine Sharr Mountains, grazing on mineral-rich grasses at over 1,500m elevation.</p>
+      <h3 data-i18n="heritage.alpine">Alpine Pastures</h3>
+      <p data-i18n="heritage.alpineDesc">Our cows roam the pristine Sharr Mountains, grazing on mineral-rich grasses at over 1,500m elevation.</p>
     </div>
     <div class="heritage-card">
       <svg class="h-icon icon-xl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -584,8 +601,8 @@
         <path d="M18 30l6-4 6 4" stroke-width="1.6"/>
         <path d="M16 24a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v6H16v-6z" stroke-width="1.6"/>
       </svg>
-      <h3>Local Farmers</h3>
-      <p>We partner with 300+ family farms across Kosovo, supporting rural communities and traditional practices.</p>
+      <h3 data-i18n="heritage.farmers">Local Farmers</h3>
+      <p data-i18n="heritage.farmersDesc">We partner with 300+ family farms across Kosovo, supporting rural communities and traditional practices.</p>
     </div>
     <div class="heritage-card">
       <svg class="h-icon icon-xl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -594,8 +611,8 @@
         <path d="M14 4h12M20 10V4"/>
         <line x1="34" y1="18" x2="40" y2="36" stroke-width="2.2"/>
       </svg>
-      <h3>Modern Standards</h3>
-      <p>State-of-the-art facilities meet EU quality standards while preserving the taste of tradition.</p>
+      <h3 data-i18n="heritage.standards">Modern Standards</h3>
+      <p data-i18n="heritage.standardsDesc">State-of-the-art facilities meet EU quality standards while preserving the taste of tradition.</p>
     </div>
   </div>
 </div>
@@ -607,11 +624,11 @@
       <path d="M18 6h12M18 6l-6 36h24l-6-36M18 6l2-4h8l2 4"/>
       <path d="M20 22h8M20 28h8" stroke-width="1.3"/>
     </svg>
-    <h2 class="section-h2">Cow Clicker</h2>
-    <p>Milk our prize-winning Vita cow! Upgrade your bucket, buy better gear, and see how much milk you can collect.</p>
+    <h2 class="section-h2" data-i18n="play.heading">Cow Clicker</h2>
+    <p data-i18n="play.desc">Milk our prize-winning Vita cow! Upgrade your bucket, buy better gear, and see how much milk you can collect.</p>
     <button class="btn btn-yellow" onclick="openGame()">
       <svg width="13" height="15" viewBox="0 0 14 16"><path d="M0 0l14 8-14 8z" fill="currentColor"/></svg>
-      Play Now
+      <span data-i18n="play.btn">Play Now</span>
     </button>
   </div>
 </div>
@@ -628,17 +645,98 @@
   </div>
 </div>
 
-<footer>
+<footer data-i18n="footer">
   &copy; 2026 Vita Dairy Co. &mdash; Pristina, Kosovo. Made with
   <svg width="14" height="14" viewBox="0 0 16 16" fill="var(--yellow)"><path d="M8 14s-6-3.5-6-7.5A3.5 3.5 0 0 1 8 5a3.5 3.5 0 0 1 6 1.5c0 4-6 7.5-6 7.5z"/></svg>
   in the heart of the Balkans.
 </footer>
 
 <script>
+// ── LANGUAGE TOGGLE ──
+const i18n = {
+  'nav.products':      { en: 'Products',             sq: 'Produkte' },
+  'nav.about':         { en: 'About',                sq: 'Rreth Nesh' },
+  'nav.heritage':      { en: 'Heritage',             sq: 'Trashëgimia' },
+  'nav.play':          { en: 'Play',                 sq: 'Luaj' },
+  'hero.badge':        { en: 'Proudly from Kosovo',  sq: 'Me Krenari nga Kosova' },
+  'hero.subtitle':     { en: 'to your table.',       sq: 'në tryezën tuaj.' },
+  'hero.desc':         { en: 'Vita is Kosovo\'s premier dairy — farm-fresh milk, yogurt, and cheese crafted with generations of tradition in the heart of the Balkans.',
+                         sq: 'Vita është bulmetorja kryesore e Kosovës — qumësht i freskët, kos dhe djathë i punuar me traditë brezash në zemër të Ballkanit.' },
+  'hero.products':     { en: 'Our Products',         sq: 'Produktet Tona' },
+  'hero.play':         { en: 'Play Cow Clicker',     sq: 'Luaj Cow Clicker' },
+  'stats.cows':        { en: 'Happy Cows',           sq: 'Lopë të Lumtura' },
+  'stats.milk':        { en: 'Milk Daily',           sq: 'Qumësht në Ditë' },
+  'stats.farms':       { en: 'Local Farms',          sq: 'Ferma Lokale' },
+  'stats.tradition':   { en: 'Family Tradition',     sq: 'Traditë Familjare' },
+  'products.label':    { en: 'Products',             sq: 'Produktet' },
+  'products.heading':  { en: 'From our dairy to you',sq: 'Nga bulmetorja jonë për ju' },
+  'products.sub':      { en: 'Every Vita product starts with grass-fed cows grazing on Kosovo\'s pristine mountain pastures.',
+                         sq: 'Çdo produkt Vita fillon me lopë të ushqyera me bar që kullosin në kullotat e pastra malore të Kosovës.' },
+  'products.milk':     { en: 'Fresh Milk',           sq: 'Qumësht i Freskët' },
+  'products.milkDesc': { en: 'Whole, semi-skimmed, and skimmed — pasteurized daily for unmatched freshness.',
+                         sq: 'I plotë, gjysmë i skremuar dhe i skremuar — i pasterizuar çdo ditë për freski të pashoqe.' },
+  'products.yogurt':   { en: 'Traditional Yogurt',   sq: 'Kos Tradicional' },
+  'products.yogurtDesc':{en: 'Thick, creamy Balkan-style yogurt from our cherished family recipe.',
+                         sq: 'Kos i trashë dhe kremoz i stilit ballkanik nga receta jonë e dashur familjare.' },
+  'products.cheese':   { en: 'White Cheese',         sq: 'Djathë i Bardhë' },
+  'products.cheeseDesc':{en: 'Authentic Kosovar djathë i bardhë, brined and aged to perfection.',
+                         sq: 'Djathë autentik kosovar i bardhë, i shtirë në shëllirë dhe i vjetruar në përsosmëri.' },
+  'products.butter':   { en: 'Butter & Cream',       sq: 'Gjalpë dhe Ajkë' },
+  'products.butterDesc':{en:'Rich farm butter and fresh cream from the morning\'s first milking.',
+                         sq: 'Gjalpë i pasur ferme dhe ajkë e freskët nga mjelja e parë e mëngjesit.' },
+  'about.label':       { en: 'About Vita',           sq: 'Rreth Vitës' },
+  'about.heading':     { en: 'Rooted in Kosovo\'s soil', sq: 'Të rrënjosur në tokën e Kosovës' },
+  'about.p1':          { en: 'Founded in 1992, Vita began as a small family dairy in the rolling hills near Pristina. Three decades later, we work with over 300 local farms across Kosovo to bring the purest milk to families throughout the region.',
+                         sq: 'Themeluar në 1992, Vita filloi si një bulmetore e vogël familjare në kodrat pranë Prishtinës. Tri dekada më vonë, punojmë me mbi 300 ferma lokale në gjithë Kosovën për të sjellë qumështin më të pastër tek familjet në të gjithë rajonin.' },
+  'about.p2':          { en: 'Our cows graze on the mineral-rich grasses of the Sharr Mountains and Kosovo Plain — you can taste the difference in every sip.',
+                         sq: 'Lopët tona kullosin në barishtet e pasura me minerale të Maleve të Sharrit dhe Rrafshit të Kosovës — mund ta shijoni ndryshimin në çdo gllënjkë.' },
+  'heritage.label':    { en: 'Our Heritage',         sq: 'Trashëgimia Jonë' },
+  'heritage.heading':  { en: 'Generations of quality',sq: 'Breza të cilësisë' },
+  'heritage.alpine':   { en: 'Alpine Pastures',      sq: 'Kullotat Alpine' },
+  'heritage.alpineDesc':{en:'Our cows roam the pristine Sharr Mountains, grazing on mineral-rich grasses at over 1,500m elevation.',
+                         sq: 'Lopët tona enden në Malet e pastra të Sharrit, duke kullotur në barishte të pasura me minerale në mbi 1,500m lartësi.' },
+  'heritage.farmers':  { en: 'Local Farmers',        sq: 'Fermerët Lokalë' },
+  'heritage.farmersDesc':{en:'We partner with 300+ family farms across Kosovo, supporting rural communities and traditional practices.',
+                         sq: 'Bashkëpunojmë me 300+ ferma familjare në gjithë Kosovën, duke përkrahur komunitetet rurale dhe praktikat tradicionale.' },
+  'heritage.standards':{ en: 'Modern Standards',     sq: 'Standarde Moderne' },
+  'heritage.standardsDesc':{en:'State-of-the-art facilities meet EU quality standards while preserving the taste of tradition.',
+                         sq: 'Pajisjet tona moderne përmbushin standardet e cilësisë së BE-së duke ruajtur shijen e traditës.' },
+  'play.heading':      { en: 'Cow Clicker',          sq: 'Cow Clicker' },
+  'play.desc':         { en: 'Milk our prize-winning Vita cow! Upgrade your bucket, buy better gear, and see how much milk you can collect.',
+                         sq: 'Mjel lopën tonë fituese Vita! Përmirëso kovën tënde, blej pajisje më të mira dhe shiko sa qumësht mund të mbledhësh.' },
+  'play.btn':          { en: 'Play Now',             sq: 'Luaj Tani' },
+  'footer':            { en: '&copy; 2026 Vita Dairy Co. &mdash; Pristina, Kosovo. Made with <svg width="14" height="14" viewBox="0 0 16 16" fill="var(--yellow)"><path d="M8 14s-6-3.5-6-7.5A3.5 3.5 0 0 1 8 5a3.5 3.5 0 0 1 6 1.5c0 4-6 7.5-6 7.5z"/></svg> in the heart of the Balkans.',
+                         sq: '&copy; 2026 Vita Dairy Co. &mdash; Prishtin&euml;, Kosov&euml;. B&euml;r&euml; me <svg width="14" height="14" viewBox="0 0 16 16" fill="var(--yellow)"><path d="M8 14s-6-3.5-6-7.5A3.5 3.5 0 0 1 8 5a3.5 3.5 0 0 1 6 1.5c0 4-6 7.5-6 7.5z"/></svg> n&euml; zem&euml;r t&euml; Ballkanit.' },
+};
+
+let currentLang = 'en';
+
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'sq' : 'en';
+  const btn = document.getElementById('langBtn');
+  btn.textContent = currentLang === 'en' ? 'Shqip' : 'English';
+  btn.classList.toggle('sq', currentLang === 'sq');
+  document.title = currentLang === 'en'
+    ? 'Vita — Premium Dairy from Kosovo'
+    : 'Vita — Bulmetore Premium nga Kosova';
+  document.documentElement.lang = currentLang;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (!i18n[key]) return;
+    const t = i18n[key][currentLang];
+    if (t === undefined) return;
+    // Footer uses innerHTML (has SVG inline), others use textContent
+    if (key === 'footer') {
+      el.innerHTML = t;
+    } else {
+      el.textContent = t;
+    }
+  });
+}
+
 function openGame() {
-  document.getElementById('gameFrame').src = 'game.html';
-  document.getElementById('gameModal').classList.add('active');
-  document.body.style.overflow = 'hidden';
+  window.open('game.html', '_blank');
 }
 function closeGame() {
   document.getElementById('gameModal').classList.remove('active');
