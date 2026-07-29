@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><body><canvas id="c" width="800" height="600"></canvas>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+console.log('THREE loaded:', THREE.REVISION);
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c')});
+r.setSize(800,600);
+const s=new THREE.Scene();
+s.add(new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xff0000})));
+s.add(new THREE.AmbientLight(0xffffff,1));
+const cam=new THREE.PerspectiveCamera(50,4/3,0.1,100);
+cam.position.set(2,2,2);cam.lookAt(0,0,0);
+r.render(s,cam);
+document.title='THREE '+THREE.REVISION;
+// Test InstancedMesh
+const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x00ff00}),10);
+console.log('InstancedMesh OK, count:', im.count);
+// Test CanvasTexture
+const tc=document.createElement('canvas');tc.width=64;tc.height=64;
+const tx=new THREE.CanvasTexture(tc);
+console.log('CanvasTexture OK');
+// Test IcosahedronGeometry
+const ig=new THREE.IcosahedronGeometry(1,1);
+console.log('IcosahedronGeometry OK, vertices:', ig.attributes.position.count);
+// Test FogExp2
+const fog=new THREE.FogExp2(0xffffff,0.001);
+console.log('FogExp2 OK');
+// Test ShaderMaterial
+const sm=new THREE.ShaderMaterial({vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.,0.,0.,1.);}'});
+console.log('ShaderMaterial OK');
+console.log('ALL TESTS PASSED');
+</script></body></html>

@@ -1,1321 +1,338 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vita Farm Simulator</title>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vita Farm Simulator 3D</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#000;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif}
 canvas{display:block}
-#ui{
-  position:fixed;top:0;left:0;right:0;pointer-events:none;z-index:10;
-  padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-start;
-}
+#vignette{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 200px 80px rgba(0,0,0,0.3)}
+#ui{position:fixed;top:0;left:0;right:0;pointer-events:none;z-index:10;padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-start}
 #hud-left,#hud-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.hud-item{
-  background:rgba(0,0,0,0.65);color:#fff;padding:6px 12px;border-radius:8px;
-  font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px;
-  backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.1);
-}
+.hud-item{background:rgba(0,0,0,0.55);color:#fff;padding:7px 14px;border-radius:10px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.08)}
 .hud-item .ico{font-size:16px}
-#interact-prompt{
-  position:fixed;bottom:130px;left:50%;transform:translateX(-50%);z-index:10;
-  background:rgba(0,0,0,0.8);color:#ffd700;padding:10px 22px;border-radius:20px;
-  font-weight:700;font-size:14px;display:none;pointer-events:none;
-  backdrop-filter:blur(6px);border:1px solid rgba(255,215,0,0.3);
-  animation:pulse 1.5s infinite;
-}
+#interact-prompt{position:fixed;bottom:130px;left:50%;transform:translateX(-50%);z-index:10;background:rgba(0,0,0,0.75);color:#ffd700;padding:12px 24px;border-radius:24px;font-weight:700;font-size:14px;display:none;pointer-events:none;backdrop-filter:blur(8px);border:1px solid rgba(255,215,0,0.25);animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.7}}
-#milking-hint{
-  position:fixed;bottom:170px;left:50%;transform:translateX(-50%);z-index:10;
-  color:#fff;font-size:16px;font-weight:700;display:none;pointer-events:none;
-  text-shadow:0 0 10px rgba(255,215,0,0.6);
-  animation:pulse2 0.8s infinite;
-}
+#milking-hint{position:fixed;bottom:170px;left:50%;transform:translateX(-50%);z-index:10;color:#fff;font-size:16px;font-weight:700;display:none;pointer-events:none;text-shadow:0 0 10px rgba(255,215,0,0.6);animation:pulse2 0.8s infinite}
 @keyframes pulse2{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.08)}}
-#notifications{
-  position:fixed;top:70px;right:16px;z-index:15;display:flex;flex-direction:column;gap:6px;pointer-events:none;
-}
-.notification{
-  background:rgba(0,0,0,0.85);color:#ffd700;padding:10px 16px;border-radius:8px;
-  font-weight:600;font-size:13px;animation:notifIn 0.3s ease-out,notifOut 0.3s 1.7s ease-in forwards;
-  backdrop-filter:blur(6px);border:1px solid rgba(255,215,0,0.3);
-}
+#notifications{position:fixed;top:70px;right:16px;z-index:15;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.notification{background:rgba(0,0,0,0.8);color:#ffd700;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;animation:notifIn 0.3s ease-out,notifOut 0.3s 1.7s ease-in forwards;backdrop-filter:blur(6px);border:1px solid rgba(255,215,0,0.25)}
 @keyframes notifIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
 @keyframes notifOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(30px)}}
-#settings-btn{
-  pointer-events:all;
-  background:rgba(0,0,0,0.65);color:#fff;border:none;width:34px;height:34px;
-  border-radius:8px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
-  border:1px solid rgba(255,255,255,0.12);transition:all 0.2s;
-}
-#settings-btn:hover{background:rgba(255,255,255,0.15)}
-#controls-hint{
-  position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:10;
-  color:rgba(255,255,255,0.4);font-size:11px;pointer-events:none;
-}
-#shop-overlay{
-  position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:none;
-  background:rgba(0,0,0,0.7);pointer-events:all;
-  justify-content:center;align-items:center;
-}
+#settings-btn{pointer-events:all;background:rgba(0,0,0,0.55);color:#fff;border:none;width:34px;height:34px;border-radius:8px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.1);transition:all 0.2s}
+#settings-btn:hover{background:rgba(255,255,255,0.12)}
+#controls-hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:10;color:rgba(255,255,255,0.35);font-size:11px;pointer-events:none}
+#shop-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:none;background:rgba(0,0,0,0.65);pointer-events:all;justify-content:center;align-items:center}
 #shop-overlay.open{display:flex}
-#shop-panel{
-  background:rgba(20,20,30,0.95);border:1px solid rgba(255,255,255,0.15);border-radius:16px;
-  padding:24px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;
-  backdrop-filter:blur(12px);color:#fff;
-}
+#shop-panel{background:rgba(20,20,30,0.95);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:24px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;backdrop-filter:blur(12px);color:#fff}
 #shop-panel h2{font-size:20px;margin-bottom:16px;color:#ffd700;text-align:center}
-.shop-item{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:10px 12px;margin:6px 0;background:rgba(255,255,255,0.05);
-  border-radius:8px;border:1px solid rgba(255,255,255,0.08);
-}
-.shop-item .info{flex:1}
-.shop-item .name{font-weight:700;font-size:14px}
-.shop-item .desc{font-size:11px;color:#aaa;margin-top:2px}
-.shop-item .buy-btn{
-  background:#41ab5d;color:#fff;border:none;padding:8px 16px;border-radius:6px;
-  font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;min-width:70px;
-  transition:all 0.2s;
-}
+.shop-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin:6px 0;background:rgba(255,255,255,0.04);border-radius:8px;border:1px solid rgba(255,255,255,0.06)}
+.shop-item .info{flex:1}.shop-item .name{font-weight:700;font-size:14px}.shop-item .desc{font-size:11px;color:#aaa;margin-top:2px}
+.shop-item .buy-btn{background:#41ab5d;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;min-width:70px;transition:all 0.2s}
 .shop-item .buy-btn:hover{background:#369a4d;transform:scale(1.04)}
 .shop-item .buy-btn:disabled{background:#555;cursor:not-allowed;transform:none}
-.shop-item .owned{color:#4af;font-size:11px;font-weight:600}
-#shop-close{
-  display:block;margin:16px auto 0;background:#e74c3c;color:#fff;border:none;
-  padding:10px 28px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;
-}
+#shop-close{display:block;margin:16px auto 0;background:#e74c3c;color:#fff;border:none;padding:10px 28px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer}
 #shop-close:hover{background:#c0392b}
-#time-display{
-  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;
-  font-size:48px;font-weight:900;color:rgba(255,255,255,0.06);pointer-events:none;
-  text-shadow:0 0 30px rgba(255,255,255,0.05);
-}
+#minimap{position:fixed;bottom:40px;right:10px;z-index:10;pointer-events:none;opacity:0.65;border-radius:6px;border:1px solid rgba(255,255,255,0.1)}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-
+<canvas id="game" width="1280" height="720"></canvas>
+<div id="vignette"></div>
 <div id="ui">
   <div id="hud-left">
-    <div class="hud-item"><span class="ico">🪙</span> <span id="coins-display">0</span></div>
-    <div class="hud-item"><span class="ico">🥛</span> <span id="milk-display">0</span></div>
-    <div class="hud-item"><span class="ico">🧀</span> <span id="cheese-display">0</span></div>
-    <div class="hud-item" id="cow-milk-hud" style="display:none"><span class="ico">🐄</span> <span id="cow-milk-amount">0</span>L</div>
+    <div class="hud-item"><span class="ico">🪙</span><span id="coins-display">0</span></div>
+    <div class="hud-item"><span class="ico">🥛</span><span id="milk-display">0</span></div>
+    <div class="hud-item"><span class="ico">🧀</span><span id="cheese-display">0</span></div>
+    <div class="hud-item" id="cow-milk-hud" style="display:none"><span class="ico">🐄</span><span id="cow-milk-amount">0</span>L</div>
   </div>
   <div id="hud-right">
-    <div class="hud-item" id="time-hud"><span class="ico">☀️</span> <span id="time-text">6:00 AM</span></div>
-    <button id="settings-btn" onclick="toggleSound()">🔊</button>
+    <div class="hud-item" id="time-hud"><span class="ico">☀️</span><span id="time-text">6:00 AM</span></div>
+    <button id="settings-btn">🔊</button>
   </div>
 </div>
-
 <div id="interact-prompt">Press <b>E</b> to milk</div>
 <div id="milking-hint">👆 CLICK the udder to milk!</div>
 <div id="notifications"></div>
-<div id="controls-hint">WASD/Arrows to move &nbsp;|&nbsp; Click to walk &nbsp;|&nbsp; E interact &nbsp;|&nbsp; F feed &nbsp;|&nbsp; B shop &nbsp;|&nbsp; Esc free</div>
-<div id="time-display"></div>
+<div id="controls-hint">WASD/Arrows = move | Click = walk-to | E = interact | F = feed | B = shop | Esc = cancel</div>
+<canvas id="minimap" width="144" height="108"></canvas>
+<div id="shop-overlay"><div id="shop-panel"><h2>🏪 Farm Shop</h2><div id="shop-items"></div><button id="shop-close">✕ Close</button></div></div>
 
-<div id="shop-overlay">
-  <div id="shop-panel">
-    <h2>🏪 Farm Shop</h2>
-    <div id="shop-items"></div>
-    <button id="shop-close" onclick="toggleShop()">✕ Close</button>
-  </div>
-</div>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
 
-<script>
-const canvas=document.getElementById('game');
-const ctx=canvas.getContext('2d');
-let W,H;
-function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
-resize();window.addEventListener('resize',resize);
+// DOM refs
+const canvas=document.getElementById('game'),minimapCanvas=document.getElementById('minimap'),minimapCtx=minimapCanvas.getContext('2d');
 
-// ── AUDIO ──
-const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-let soundOn=true;
-
-function beep(freq,dur,vol=0.06,type='square'){
-  if(!soundOn)return;
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type=type;o.frequency.value=freq;g.gain.value=vol;
-  g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
-  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
-}
+// Audio
+const audioCtx=new(window.AudioContext||window.webkitAudioContext)();let soundOn=true;
+function beep(f,d,v=0.06,t='square'){if(!soundOn)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}
 function sfxSquirt(){beep(180+Math.random()*120,0.08,0.04,'triangle')}
 function sfxBucket(){beep(523,0.08,0.07);setTimeout(()=>beep(659,0.08,0.07),80);setTimeout(()=>beep(784,0.12,0.09),160)}
 function sfxSell(){beep(440,0.08,0.05,'triangle');setTimeout(()=>beep(554,0.08,0.05,'triangle'),80);setTimeout(()=>beep(659,0.12,0.07,'triangle'),160)}
 function sfxBuy(){beep(660,0.06,0.06,'triangle');setTimeout(()=>beep(880,0.1,0.08,'triangle'),60)}
 function sfxStep(){beep(80+Math.random()*30,0.04,0.015,'sine')}
-function sfxRain(){beep(200+Math.random()*60,0.03,0.01,'triangle')}
 function sfxCheese(){beep(330,0.1,0.08,'triangle');setTimeout(()=>beep(440,0.1,0.08,'triangle'),100);setTimeout(()=>beep(550,0.15,0.1,'triangle'),200)}
-function toggleSound(){soundOn=!soundOn;document.getElementById('settings-btn').textContent=soundOn?'🔊':'🔇'}
+document.getElementById('settings-btn').addEventListener('click',()=>{soundOn=!soundOn;document.getElementById('settings-btn').textContent=soundOn?'🔊':'🔇'});
 
-// Ambient noise nodes
-let ambGain,ambOsc;
-function startAmbient(){
-  if(!soundOn)return;
-  if(ambOsc){try{ambOsc.stop()}catch(e){}}
-  ambGain=audioCtx.createGain();ambGain.gain.value=0.008;
-  ambGain.connect(audioCtx.destination);
-}
+// Three.js setup
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+const scene=new THREE.Scene();
 
-async function playAmbient(){
-  if(!soundOn)return;
-  startAmbient();
-}
+const ambient=new THREE.AmbientLight(0x8899bb,0.55);scene.add(ambient);
+const sun=new THREE.DirectionalLight(0xfff8ec,3.0);
+sun.position.set(500,700,-400);sun.castShadow=true;
+sun.shadow.mapSize.width=4096;sun.shadow.mapSize.height=4096;
+sun.shadow.camera.left=-900;sun.shadow.camera.right=900;
+sun.shadow.camera.top=700;sun.shadow.camera.bottom=-700;
+sun.shadow.camera.near=1;sun.shadow.camera.far=3500;sun.shadow.bias=-0.0003;
+scene.add(sun);
+const hemi=new THREE.HemisphereLight(0x87CEEB,0x5a7a3a,0.45);scene.add(hemi);
+const camera=new THREE.PerspectiveCamera(55,2,1,4000);camera.position.set(800,200,800);
 
-// ── GAME STATE ──
-const TILE=64;
-const WORLD_W=48*TILE,WORLD_H=36*TILE;
+// Constants
+const TILE=64,MAP_W=48,MAP_H=36,WORLD_W=MAP_W*TILE,WORLD_H=MAP_H*TILE;
 
-const player={x:14*TILE,y:18*TILE,w:22,h:26,speed:200,dir:0,animFrame:0,animTimer:0,stepTimer:0,moveTarget:null};
-const keys={};
-let camera={x:0,y:0};
+// Game state
+const player={x:14*TILE+32,z:18*TILE+32,speed:200,dir:0,moveTarget:null,moving:false,stepTimer:0,bobPhase:0};
+const keys={};let coins=100,milkBuckets=0,cheeseWheels=0,milkingCow=null,squirtTimer=0,shopOpen=false,carryingHay=0;
+let gameTime=360,weather='clear',weatherTimer=0,weatherDuration=0,nearestCow=null;
+let mouseWorldX=0,mouseWorldZ=0,mouseDown=false;
 
-let coins=100,milkBuckets=0,cheeseWheels=0;
-let milkingCow=null;
-let squirtTimer=0;
-let shopOpen=false;
-let carryingHay=0; // max hay bales carried
-
-// Day/night cycle
-let gameTime=6*60; // minutes from midnight (6:00 AM start)
-const DAY_LENGTH=480; // real seconds for full day
-let timeSpeed=1;
-
-// Weather
-let weather='clear'; // clear, rain
-let weatherTimer=0;
-let weatherDuration=0;
-let raindrops=[];
-
-// Cow hunger system
-const COW_HUNGER_DECAY=0.5; // per second
-const COW_HUNGER_PRODUCE_THRESHOLD=30;
-
-const cows=[
-  {x:8*TILE+16,y:14*TILE+16,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,
-   homeX:8*TILE+16,homeY:14*TILE+16,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,
-   wanderTarget:{x:8*TILE+16,y:14*TILE+16},wanderTimer:0,animPhase:Math.random()*Math.PI*2,
-   patchSeed:Math.floor(Math.random()*100),grazing:false,grazingTimer:0},
-  {x:10*TILE+16,y:22*TILE+16,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,
-   homeX:10*TILE+16,homeY:22*TILE+16,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,
-   wanderTarget:{x:10*TILE+16,y:22*TILE+16},wanderTimer:0,animPhase:Math.random()*Math.PI*2,
-   patchSeed:Math.floor(Math.random()*100),grazing:false,grazingTimer:0},
-  {x:20*TILE+16,y:10*TILE+16,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,
-   homeX:20*TILE+16,homeY:10*TILE+16,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,
-   wanderTarget:{x:20*TILE+16,y:10*TILE+16},wanderTimer:0,animPhase:Math.random()*Math.PI*2,
-   patchSeed:Math.floor(Math.random()*100),grazing:false,grazingTimer:0},
-  {x:25*TILE+16,y:20*TILE+16,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,
-   homeX:25*TILE+16,homeY:20*TILE+16,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,
-   wanderTarget:{x:25*TILE+16,y:20*TILE+16},wanderTimer:0,animPhase:Math.random()*Math.PI*2,
-   patchSeed:Math.floor(Math.random()*100),grazing:false,grazingTimer:0},
-  {x:32*TILE+16,y:12*TILE+16,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,
-   homeX:32*TILE+16,homeY:12*TILE+16,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,
-   wanderTarget:{x:32*TILE+16,y:12*TILE+16},wanderTimer:0,animPhase:Math.random()*Math.PI*2,
-   patchSeed:Math.floor(Math.random()*100),grazing:false,grazingTimer:0},
-  {x:15*TILE+16,y:26*TILE+16,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,
-   homeX:15*TILE+16,homeY:26*TILE+16,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,
-   wanderTarget:{x:15*TILE+16,y:26*TILE+16},wanderTimer:0,animPhase:Math.random()*Math.PI*2,
-   patchSeed:Math.floor(Math.random()*100),grazing:false,grazingTimer:0},
-];
-const sellStation={x:42*TILE,y:28*TILE};
-const cheeseStation={x:42*TILE,y:24*TILE};
-
-// Hay bales
-const hayBales=[
-  {x:30*TILE+16,y:30*TILE+16,amount:10},
-  {x:28*TILE+16,y:30*TILE+16,amount:10},
-  {x:26*TILE+16,y:30*TILE+16,amount:10},
-];
-
-// Shop upgrades
-const UPGRADES={
-  speed:{name:'Walking Speed',cost:50,level:0,max:5,costScale:1.6,desc:'+15% movement speed per level'},
-  milking:{name:'Milking Speed',cost:40,level:0,max:4,costScale:1.8,desc:'Milk 20% faster per level'},
-  cowSlot:{name:'Cow Slot',cost:120,level:0,max:6,costScale:2.0,desc:'Buy another cow'},
-  autoFeed:{name:'Auto-Feeder',cost:200,level:0,max:1,costScale:1,desc:'Cows eat automatically (slower)'},
-  capacity:{name:'Hay Capacity',cost:30,level:0,max:3,costScale:2.2,desc:'Carry +2 hay bales'},
-};
-let upgradeLevels={speed:0,milking:0,cowSlot:0,autoFeed:0,capacity:0};
-let maxCows=8;
-
-let particles=[];
-let notifications=[];
-let nearestCow=null;
-let mouseWorldX=0,mouseWorldY=0;
-let mouseDown=false;
-
-// ── MAP ──
-const MAP_W=48,MAP_H=36;
-const map=[];
-for(let y=0;y<MAP_H;y++){map[y]=[];for(let x=0;x<MAP_W;x++)map[y][x]=0}
-
+// Map
+const map=[];for(let y=0;y<MAP_H;y++){map[y]=[];for(let x=0;x<MAP_W;x++)map[y][x]=0}
 function fill(x,y,w,h,v){for(let py=y;py<y+h;py++)for(let px=x;px<x+w;px++)map[py][px]=v}
 function rect(x,y,w,h,v){for(let py=y;py<y+h;py++)for(let px=x;px<x+w;px++)if(map[py])map[py][px]=v}
-
-// Fences + paths
-// Cow pen 1 (left)
-rect(5,12,8,1,11); // top fence
-rect(5,12,1,12,11); // left fence
-rect(12,12,1,12,11); // right fence (partial)
-rect(5,23,8,1,11); // bottom fence open middle
-map[23][8]=0; map[23][9]=0; // gate
-
-// Cow pen 2 (right)
-rect(18,8,10,1,11);
-rect(18,8,1,12,11);
-rect(27,8,1,12,11);
-rect(18,19,10,1,11);
-map[19][22]=0; map[19][23]=0; // gate
-
-// Cow pen 3 (bottom-right)
-rect(30,15,6,1,11);
-rect(30,15,1,7,11);
-rect(35,15,1,7,11);
-rect(30,21,6,1,11);
-map[21][33]=0; // gate
-
-// Barn
-fill(4,2,6,5,6); // barn walls
-map[2][7]=0; map[2][8]=0; // door
-fill(5,1,4,1,5); // roof peak
-
-// Water troughs
-fill(8,11,3,1,7);
-fill(22,7,3,1,7);
-fill(32,14,3,1,7);
-
-// Paths
-fill(8,7,1,5,1); // path from barn to pen
-fill(20,7,1,3,1);
-fill(30,7,1,3,1);
-fill(6,23,3,1,1); // path along fence
-fill(20,13,1,3,1);
-
-// Hay storage
-fill(26,28,5,1,4);
-fill(26,29,1,4,4);
-fill(30,29,1,4,4);
-
-// Sell station area
-fill(40,26,6,8,2);
-fill(42,28,2,1,12); // counter
-fill(42,24,2,1,12); // cheese station counter
-
-// Cheese station area
-fill(40,22,6,4,2);
-
-// Decorative trees
+rect(5,12,8,1,11);rect(5,12,1,12,11);rect(12,12,1,12,11);rect(5,23,8,1,11);map[23][8]=0;map[23][9]=0;
+rect(18,8,10,1,11);rect(18,8,1,12,11);rect(27,8,1,12,11);rect(18,19,10,1,11);map[19][22]=0;map[19][23]=0;
+rect(30,15,6,1,11);rect(30,15,1,7,11);rect(35,15,1,7,11);rect(30,21,6,1,11);map[21][33]=0;
+fill(4,2,6,5,6);map[2][7]=0;map[2][8]=0;fill(5,1,4,1,5);
+fill(8,11,3,1,7);fill(22,7,3,1,7);fill(32,14,3,1,7);
+fill(8,7,1,5,1);fill(20,7,1,3,1);fill(30,7,1,3,1);fill(6,23,3,1,1);fill(20,13,1,3,1);
+fill(26,28,5,1,4);fill(26,29,1,4,4);fill(30,29,1,4,4);
+fill(40,26,6,8,2);fill(42,28,2,1,12);fill(42,24,2,1,12);fill(40,22,6,4,2);
 const treesList=[[2,12],[2,25],[3,28],[14,4],[16,5],[24,3],[36,5],[44,4],[46,10],[45,20],[44,30],[38,33],[22,31],[10,28],[2,34],[36,2]];
 treesList.forEach(([tx,ty])=>{if(map[ty]&&map[ty][tx]===0)map[ty][tx]=8});
-
-// Flowers
-for(let i=0;i<60;i++){
-  const fx=1+Math.floor(Math.random()*46),fy=1+Math.floor(Math.random()*34);
-  if(map[fy][fx]===0)map[fy][fx]=9;
-}
-
-// Grass tufts on empty tiles
+for(let i=0;i<60;i++){const fx=1+Math.floor(Math.random()*46),fy=1+Math.floor(Math.random()*34);if(map[fy][fx]===0)map[fy][fx]=9}
 for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++)if(map[y][x]===0&&(x*7+y*13)%5===0)map[y][x]=10;
-
-// Small rocks
-for(let i=0;i<20;i++){
-  const rx=2+Math.floor(Math.random()*44),ry=2+Math.floor(Math.random()*32);
-  if(map[ry][rx]===0)map[ry][rx]=13;
-}
-
-// ── COLLISION ──
+for(let i=0;i<20;i++){const rx=2+Math.floor(Math.random()*44),ry=2+Math.floor(Math.random()*32);if(map[ry][rx]===0)map[ry][rx]=13}
 function solid(t){return t===11||t===6||t===4}
-function semiSolid(t){return t===5||t===7||t===12}
 
-function movePlayer(dt){
-  if(milkingCow||shopOpen)return;
-  let dx=0,dy=0;
+// Cows
+const cows=[{x:8*TILE+32,z:14*TILE+32,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,homeX:8*TILE+32,homeZ:14*TILE+32,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,wanderTarget:{x:8*TILE+32,z:14*TILE+32},wanderTimer:0,animPhase:0,patchSeed:0,grazing:false,grazingTimer:0},{x:10*TILE+32,z:22*TILE+32,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,homeX:10*TILE+32,homeZ:22*TILE+32,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,wanderTarget:{x:10*TILE+32,z:22*TILE+32},wanderTimer:0,animPhase:1,patchSeed:20,grazing:false,grazingTimer:0},{x:20*TILE+32,z:10*TILE+32,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,homeX:20*TILE+32,homeZ:10*TILE+32,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,wanderTarget:{x:20*TILE+32,z:10*TILE+32},wanderTimer:0,animPhase:2,patchSeed:40,grazing:false,grazingTimer:0},{x:25*TILE+32,z:20*TILE+32,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,homeX:25*TILE+32,homeZ:20*TILE+32,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,wanderTarget:{x:25*TILE+32,z:20*TILE+32},wanderTimer:0,animPhase:3,patchSeed:60,grazing:false,grazingTimer:0},{x:32*TILE+32,z:12*TILE+32,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,homeX:32*TILE+32,homeZ:12*TILE+32,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,wanderTarget:{x:32*TILE+32,z:12*TILE+32},wanderTimer:0,animPhase:4,patchSeed:80,grazing:false,grazingTimer:0},{x:15*TILE+32,z:26*TILE+32,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,homeX:15*TILE+32,homeZ:26*TILE+32,wanderR:80,hunger:100,wanderAngle:Math.random()*Math.PI*2,wanderTarget:{x:15*TILE+32,z:26*TILE+32},wanderTimer:0,animPhase:5,patchSeed:90,grazing:false,grazingTimer:0}];
+const sellStation={x:42*TILE+32,z:28*TILE+32},cheeseStation={x:42*TILE+32,z:24*TILE+32};
+const hayBales=[{x:30*TILE+32,z:30*TILE+32,amount:10},{x:28*TILE+32,z:30*TILE+32,amount:10},{x:26*TILE+32,z:30*TILE+32,amount:10}];
+const UPGRADES={speed:{name:'Walking Speed',cost:50,level:0,max:5,costScale:1.6,desc:'+15% speed per level'},milking:{name:'Milking Speed',cost:40,level:0,max:4,costScale:1.8,desc:'Milk 20% faster per level'},cowSlot:{name:'Cow Slot',cost:120,level:0,max:6,costScale:2.0,desc:'Buy another cow'},autoFeed:{name:'Auto-Feeder',cost:200,level:0,max:1,costScale:1,desc:'Cows eat automatically'},capacity:{name:'Hay Capacity',cost:30,level:0,max:3,costScale:2.2,desc:'Carry +2 hay bales'}};
+let upgradeLevels={speed:0,milking:0,cowSlot:0,autoFeed:0,capacity:0},maxCows=8;
 
-  // Click-to-move: auto-walk toward target
-  if(player.moveTarget&&!keys['KeyW']&&!keys['KeyA']&&!keys['KeyS']&&!keys['KeyD']&&!keys['ArrowUp']&&!keys['ArrowDown']&&!keys['ArrowLeft']&&!keys['ArrowRight']){
-    const tdx=player.moveTarget.x-(player.x+player.w/2);
-    const tdy=player.moveTarget.y-(player.y+player.h/2);
-    const tdist=Math.hypot(tdx,tdy);
-    if(tdist<8){player.moveTarget=null}
-    else{dx=tdx/tdist;dy=tdy/tdist}
-  }
+console.log('step1: state');
 
-  // Keyboard movement
-  if(keys['KeyW']||keys['ArrowUp']){dy=-1;player.moveTarget=null}
-  if(keys['KeyS']||keys['ArrowDown']){dy=1;player.moveTarget=null}
-  if(keys['KeyA']||keys['ArrowLeft']){dx=-1;player.moveTarget=null}
-  if(keys['KeyD']||keys['ArrowRight']){dx=1;player.moveTarget=null}
+// GROUND TEXTURE
+const texC=document.createElement('canvas');texC.width=512;texC.height=512;const tctx=texC.getContext('2d');
+tctx.fillStyle='#5a8c32';tctx.fillRect(0,0,512,512);
+for(let i=0;i<400;i++){const rx=Math.random()*512,ry=Math.random()*512,s=0.8+Math.random()*0.4,g=Math.floor(140*s),r=Math.floor(90*s),b=Math.floor(50*s);tctx.fillStyle='rgb('+r+','+g+','+b+')';tctx.beginPath();tctx.arc(rx,ry,2+Math.random()*8,0,Math.PI*2);tctx.fill()}
+for(let i=0;i<200;i++){tctx.fillStyle='rgba(139,119,80,'+(0.1+Math.random()*0.2)+')';tctx.beginPath();tctx.arc(Math.random()*512,Math.random()*512,0.5+Math.random()*2,0,Math.PI*2);tctx.fill()}
+const groundTex=new THREE.CanvasTexture(texC);groundTex.wrapS=THREE.RepeatWrapping;groundTex.wrapT=THREE.RepeatWrapping;groundTex.repeat.set(12,9);
+console.log('step2: texture');
 
-  if(dx||dy){
-    const len=Math.sqrt(dx*dx+dy*dy);
-    dx/=len;dy/=len;
-    player.dir=Math.atan2(dy,dx);
-    player.animTimer+=dt;
-    if(player.animTimer>0.12){player.animTimer=0;player.animFrame=(player.animFrame+1)%4}
-    player.stepTimer+=dt;
-    if(player.stepTimer>0.35){player.stepTimer=0;sfxStep()}
-  }else{player.animFrame=0;player.animTimer=0;player.stepTimer=0}
+// MATERIALS
+const matGround=new THREE.MeshStandardMaterial({map:groundTex,roughness:0.85,color:0xffffff});
+const matPath=new THREE.MeshStandardMaterial({color:0xc4a882,roughness:0.8});
+const matStone=new THREE.MeshStandardMaterial({color:0x999999,roughness:0.65});
+const matWater=new THREE.MeshStandardMaterial({color:0x3388cc,roughness:0.15,metalness:0.4});
+const matBarnWall=new THREE.MeshStandardMaterial({color:0xcc3a30,roughness:0.75});
+const matBarnRoof=new THREE.MeshStandardMaterial({color:0x5c3a1e,roughness:0.85});
+const matFenceP=new THREE.MeshStandardMaterial({color:0x7a5530,roughness:0.85});
+const matFenceR=new THREE.MeshStandardMaterial({color:0xb8956a,roughness:0.8});
+const matWood=new THREE.MeshStandardMaterial({color:0x7a4a28,roughness:0.75});
+const matWoodL=new THREE.MeshStandardMaterial({color:0xa06840,roughness:0.7});
+const matTrunk=new THREE.MeshStandardMaterial({color:0x5c3a1e,roughness:0.85});
+const matLeaves=new THREE.MeshStandardMaterial({color:0x3d6b24,roughness:0.75});
+const matCnt=new THREE.MeshStandardMaterial({color:0x6B3410,roughness:0.75});
+const matCntT=new THREE.MeshStandardMaterial({color:0xd4a830,roughness:0.45,metalness:0.35});
+const matHay=new THREE.MeshStandardMaterial({color:0xe8c860,roughness:0.85});
+const matShirt=new THREE.MeshStandardMaterial({color:0x2e86c1,roughness:0.55});
+const matPants=new THREE.MeshStandardMaterial({color:0x1a5276,roughness:0.6});
+const matHat=new THREE.MeshStandardMaterial({color:0xA07820,roughness:0.65});
+const matSkin=new THREE.MeshStandardMaterial({color:0xf0c4a0,roughness:0.65});
+const matBoots=new THREE.MeshStandardMaterial({color:0x4a3a2a,roughness:0.65});
+const matCowB=new THREE.MeshStandardMaterial({color:0xF7F3EB,roughness:0.65});
+const matCowD=new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:0.65});
+const matCowU=new THREE.MeshStandardMaterial({color:0xF0B8C0,roughness:0.55});
+const matCowUA=new THREE.MeshStandardMaterial({color:0xff9090,roughness:0.5});
+const matHorn=new THREE.MeshStandardMaterial({color:0xe8e0d8,roughness:0.4});
+const matCloud=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9,transparent:true,opacity:0.85,depthWrite:false});
+const matRock=new THREE.MeshStandardMaterial({color:0x888888,roughness:0.55});
+const matGrass=new THREE.MeshStandardMaterial({color:0x5d9930,roughness:0.8,side:THREE.DoubleSide});
+console.log('step3: materials');
 
-  const spd=player.speed*(1+upgradeLevels.speed*0.15)*dt;
-  const nx=player.x+dx*spd,ny=player.y+dy*spd;
-  const margin=4;
-  const tl=Math.floor((nx+margin)/TILE),tr=Math.floor((nx+player.w-margin)/TILE);
-  const tt=Math.floor((ny+margin)/TILE),tb=Math.floor((ny+player.h-margin)/TILE);
-  const canMove=()=>{
-    if(tl<0||tr>=MAP_W||tt<0||tb>=MAP_H)return false;
-    for(let py=tt;py<=tb;py++)for(let px=tl;px<=tr;px++)if(solid(map[py][px]))return false;
-    return true;
-  };
+// WORLD GROUP
+const worldGroup=new THREE.Group();scene.add(worldGroup);
 
-  if(canMove()){player.x=nx;player.y=ny}
-  else{
-    const tlx=Math.floor((nx+margin)/TILE),trx=Math.floor((nx+player.w-margin)/TILE);
-    const tty=Math.floor((player.y+margin)/TILE),tby=Math.floor((player.y+player.h-margin)/TILE);
-    let canX=true;
-    for(let py=tty;py<=tby;py++)for(let px=tlx;px<=trx;px++)if(solid(map[py][px]))canX=false;
-    if(canX)player.x=nx;
-    const tly=Math.floor((player.x+margin)/TILE),try_=Math.floor((player.x+player.w-margin)/TILE);
-    const ttx=Math.floor((ny+margin)/TILE),tbx=Math.floor((ny+player.h-margin)/TILE);
-    let canY=true;
-    for(let py=ttx;py<=tbx;py++)for(let px=tly;px<=try_;px++)if(solid(map[py][px]))canY=false;
-    if(canY)player.y=ny;
-  }
-  player.x=Math.max(0,Math.min(WORLD_W-player.w,player.x));
-  player.y=Math.max(0,Math.min(WORLD_H-player.h,player.y));
-}
+// Ground
+const gGeo=new THREE.PlaneGeometry(WORLD_W,WORLD_H);
+const gMesh=new THREE.Mesh(gGeo,matGround);gMesh.rotation.x=-Math.PI/2;gMesh.position.set(WORLD_W/2,-0.1,WORLD_H/2);gMesh.receiveShadow=true;worldGroup.add(gMesh);
+console.log('step4: ground');
 
-function updateCamera(){
-  camera.x=player.x+player.w/2-W/2;
-  camera.y=player.y+player.h/2-H/2;
-  camera.x=Math.max(0,Math.min(WORLD_W-W,camera.x));
-  camera.y=Math.max(0,Math.min(WORLD_H-H,camera.y));
-}
+// Tile objects
+function buildTree(tx,tz){const h=18+Math.random()*14,cr=14+Math.random()*10;const tk=new THREE.Mesh(new THREE.CylinderGeometry(3.5,5,h*0.55,8),matTrunk);tk.position.set(tx,h*0.28,tz);tk.castShadow=true;tk.receiveShadow=true;worldGroup.add(tk);const c1=new THREE.Mesh(new THREE.SphereGeometry(cr*0.7,8,6),new THREE.MeshStandardMaterial({color:0x2d5018,roughness:0.8}));c1.position.set(tx,h*0.43,tz);c1.castShadow=true;c1.receiveShadow=true;worldGroup.add(c1);const c2=new THREE.Mesh(new THREE.SphereGeometry(cr,8,6),matLeaves);c2.position.set(tx-2,h*0.5,tz);c2.castShadow=true;c2.receiveShadow=true;worldGroup.add(c2);const c3=new THREE.Mesh(new THREE.SphereGeometry(cr*0.65,8,6),new THREE.MeshStandardMaterial({color:0x4a8030,roughness:0.7}));c3.position.set(tx+4,h*0.53,tz+2);c3.castShadow=true;worldGroup.add(c3)}
+function buildTrough(cx,cz){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(TILE-4,9,TILE-4),matWood)).position.y=4.5;g.add(new THREE.Mesh(new THREE.BoxGeometry(TILE-14,1.5,TILE-14),matWater)).position.y=9;g.add(new THREE.Mesh(new THREE.BoxGeometry(TILE,3,3),matWoodL)).position.set(0,10,-TILE/2+2);g.add(new THREE.Mesh(new THREE.BoxGeometry(TILE,3,3),matWoodL)).position.set(0,10,TILE/2-2);g.position.set(cx,0,cz);worldGroup.add(g)}
+function buildFence(cx,cz,mx,mz){const p=new THREE.Mesh(new THREE.CylinderGeometry(3,3.5,16,6),matFenceP);p.position.set(cx,8,cz);p.castShadow=true;p.receiveShadow=true;worldGroup.add(p);if(mz>0&&map[mz-1]&&map[mz-1][mx]===11){const r1=new THREE.Mesh(new THREE.BoxGeometry(3,3,TILE*0.6),matFenceR);r1.position.set(cx,12,cz-TILE/4);r1.castShadow=true;worldGroup.add(r1);const r2=new THREE.Mesh(new THREE.BoxGeometry(3,3,TILE*0.6),matFenceR);r2.position.set(cx,7,cz-TILE/4);r2.castShadow=true;worldGroup.add(r2)}}
+function buildCounter(cx,cz){const b=new THREE.Mesh(new THREE.BoxGeometry(TILE,18,TILE),matCnt);b.position.set(cx,9,cz);b.castShadow=true;b.receiveShadow=true;worldGroup.add(b);const t=new THREE.Mesh(new THREE.BoxGeometry(TILE-4,2,TILE),matCntT);t.position.set(cx,19,cz);worldGroup.add(t)}
 
-// ── DAY/NIGHT & WEATHER ──
-function getTimeOfDay(){
-  const mins=gameTime%(24*60);
-  if(mins<6*60||mins>=22*60)return 'night';
-  if(mins<8*60||mins>=19*60)return 'dusk';
-  return 'day';
-}
-function getDayProgress(){return(gameTime%(24*60))/(24*60)}
-function getFormattedTime(){
-  let mins=gameTime%(24*60);
-  const h=Math.floor(mins/60);
-  const m=Math.floor(mins%60);
-  const ampm=h>=12?'PM':'AM';
-  const h12=h%12||12;
-  return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
-}
+for(let z=0;z<MAP_H;z++){for(let x=0;x<MAP_W;x++){const t=map[z][x],cx=x*TILE+TILE/2,cz=z*TILE+TILE/2;
+  if(t===0||t===9||t===10||t===13)continue;
+  if(t===1){const m=new THREE.Mesh(new THREE.BoxGeometry(TILE,0.5,TILE),matPath);m.position.set(cx,0.1,cz);m.receiveShadow=true;worldGroup.add(m)}
+  else if(t===2){const m=new THREE.Mesh(new THREE.BoxGeometry(TILE,0.5,TILE),matStone);m.position.set(cx,0.1,cz);m.receiveShadow=true;worldGroup.add(m)}
+  else if(t===4){const m=new THREE.Mesh(new THREE.BoxGeometry(TILE,1.5,TILE),new THREE.MeshStandardMaterial({color:0x2266aa,roughness:0.2,metalness:0.3}));m.position.set(cx,0.3,cz);m.receiveShadow=true;worldGroup.add(m)}
+  else if(t===5){const m=new THREE.Mesh(new THREE.BoxGeometry(TILE,10,TILE),matBarnRoof);m.position.set(cx,30,cz);m.castShadow=true;m.receiveShadow=true;worldGroup.add(m)}
+  else if(t===6){const m=new THREE.Mesh(new THREE.BoxGeometry(TILE,32,TILE),matBarnWall);m.position.set(cx,16,cz);m.castShadow=true;m.receiveShadow=true;worldGroup.add(m)}
+  else if(t===7)buildTrough(cx,cz)
+  else if(t===8)buildTree(cx,cz)
+  else if(t===11)buildFence(cx,cz,x,z)
+  else if(t===12)buildCounter(cx,cz)
+}}
+console.log('step5: tiles');
 
-function getLightLevel(){
-  const mins=gameTime%(24*60);
-  if(mins>=6*60&&mins<8*60)return 0.5+(mins-360)/120*0.5; // dawn
-  if(mins>=8*60&&mins<18*60)return 1.0; // full day
-  if(mins>=18*60&&mins<20*60)return 1.0-(mins-1080)/120*0.5; // dusk
-  if(mins>=20*60&&mins<22*60)return 0.5-(mins-1200)/120*0.25; // evening
-  return 0.25; // night
-}
+// Barn door trim
+{const bx=6.5*TILE,bz=4.5*TILE;const f=new THREE.Group();f.add(new THREE.Mesh(new THREE.BoxGeometry(4,28,4),new THREE.MeshStandardMaterial({color:0xf5f0e8,roughness:0.7}))).position.set(bx+0.5*TILE-2,14,bz-TILE);f.add(new THREE.Mesh(new THREE.BoxGeometry(4,28,4),new THREE.MeshStandardMaterial({color:0xf5f0e8,roughness:0.7}))).position.set(bx+1.5*TILE+2,14,bz-TILE);f.add(new THREE.Mesh(new THREE.BoxGeometry(TILE+8,4,6),new THREE.MeshStandardMaterial({color:0xf5f0e8,roughness:0.7}))).position.set(bx+TILE,28,bz-TILE);worldGroup.add(f)}
 
-function updateWeather(dt){
-  weatherTimer+=dt;
-  if(weatherTimer>weatherDuration){
-    weatherTimer=0;
-    weatherDuration=60+Math.random()*120;
-    weather=Math.random()<0.3?'rain':'clear';
-  }
-  // Raindrops
-  if(weather==='rain'){
-    while(raindrops.length<80){
-      raindrops.push({
-        x:Math.random()*WORLD_W,y:Math.random()*WORLD_H,
-        vy:400+Math.random()*200,vx:-50-Math.random()*40,
-        life:0.6+Math.random()*0.4,age:0
-      });
-    }
-  }else{raindrops.length=0}
-}
+// Instanced grass
+const grassCount=2500;const grassGeo=new THREE.PlaneGeometry(2.5,8);grassGeo.translate(0,4,0);
+const gInst=new THREE.InstancedMesh(grassGeo,matGrass,grassCount);gInst.castShadow=true;gInst.receiveShadow=true;
+const dummy=new THREE.Object3D();
+for(let i=0;i<grassCount;i++){const gx=Math.random()*WORLD_W,gz=Math.random()*WORLD_H;const tx=Math.floor(gx/TILE),tz=Math.floor(gz/TILE);if(tx<0||tx>=MAP_W||tz<0||tz>=MAP_H)continue;if(map[tz][tx]!==0&&map[tz][tx]!==9&&map[tz][tx]!==10)continue;dummy.position.set(gx,0,gz);dummy.rotation.y=Math.random()*Math.PI*2;dummy.rotation.x=(Math.random()-0.5)*0.3;dummy.rotation.z=(Math.random()-0.5)*0.3;const s=0.5+Math.random()*1.2;dummy.scale.set(s,s,s);dummy.updateMatrix();gInst.setMatrixAt(i,dummy.matrix);const sh=0.8+Math.random()*0.4;gInst.setColorAt(i,new THREE.Color().setRGB(0.25*sh,0.55*sh,0.15*sh))}
+gInst.instanceMatrix.needsUpdate=true;if(gInst.instanceColor)gInst.instanceColor.needsUpdate=true;worldGroup.add(gInst);
+console.log('step6: grass');
 
-function updateRain(dt){
-  for(let i=raindrops.length-1;i>=0;i--){
-    const r=raindrops[i];
-    r.y+=r.vy*dt;r.x+=r.vx*dt;r.age+=dt;
-    if(r.age>=r.life)raindrops.splice(i,1);
-    else if(r.y>WORLD_H){r.y=0;r.x=Math.random()*WORLD_W;r.age=0}
-  }
-}
+// Rocks
+for(let z=0;z<MAP_H;z++){for(let x=0;x<MAP_W;x++){if(map[z][x]!==13)continue;const rs=3+((x*3+z*7)%6),rx=x*TILE+TILE/2+((x*7)%8),rz=z*TILE+TILE/2+((z*3)%8);const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(rs,1),matRock);rock.position.set(rx,rs*0.3,rz);rock.scale.y=0.45;rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;rock.receiveShadow=true;worldGroup.add(rock)}}
 
-// ── COW AI ──
-function updateCows(dt){
-  for(const cow of cows){
-    // Hunger decay
-    if(upgradeLevels.autoFeed>0){
-      cow.hunger=Math.min(100,cow.hunger+COW_HUNGER_DECAY*dt*0.3);
-    }else{
-      cow.hunger=Math.max(0,cow.hunger-COW_HUNGER_DECAY*dt);
-    }
+// Hay bales
+const hayBaleMeshes=[];hayBales.forEach(b=>{const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(13,14,15,14),matHay)).position.y=7.5;g.position.set(b.x,0,b.z);worldGroup.add(g);hayBaleMeshes.push({group:g,bale:b})});
 
-    // Milk regen depends on hunger
-    if(!cow.ready){
-      const regenRate=cow.regen*(cow.hunger>COW_HUNGER_PRODUCE_THRESHOLD?1:0.3);
-      cow.cooldown-=dt*regenRate;
-      if(cow.cooldown<=0){cow.ready=true;cow.milkLeft=Math.floor(cow.maxMilk*(cow.hunger/100));cow.cooldown=0}
-    }
+// Stations
+function buildStation(sx,sz){const g=new THREE.Group();for(let px=-20;px<=20;px+=40)for(let pz=-22;pz<=22;pz+=44){const p=new THREE.Mesh(new THREE.CylinderGeometry(3,3.5,24,6),matWood);p.position.set(px,12,pz);p.castShadow=true;g.add(p)}const r=new THREE.Mesh(new THREE.BoxGeometry(48,5,52),matBarnRoof);r.position.y=25;r.castShadow=true;g.add(r);const c=new THREE.Mesh(new THREE.BoxGeometry(36,14,36),matCnt);c.position.y=7;c.castShadow=true;c.receiveShadow=true;g.add(c);const ct=new THREE.Mesh(new THREE.BoxGeometry(32,2,36),matCntT);ct.position.y=15;g.add(ct);g.position.set(sx,0,sz);worldGroup.add(g)}
+buildStation(sellStation.x,sellStation.z);buildStation(cheeseStation.x,cheeseStation.z);
+console.log('step7: stations');
 
-    // Wandering
-    cow.wanderTimer-=dt;
-    if(cow.wanderTimer<=0&&!cow.grazing&&cow!==milkingCow){
-      cow.wanderTimer=2+Math.random()*4;
-      const angle=Math.random()*Math.PI*2;
-      const dist=10+Math.random()*cow.wanderR;
-      cow.wanderTarget.x=cow.homeX+Math.cos(angle)*dist;
-      cow.wanderTarget.y=cow.homeY+Math.sin(angle)*dist;
-      cow.wanderTarget.x=Math.max(TILE,Math.min(WORLD_W-TILE,cow.wanderTarget.x));
-      cow.wanderTarget.y=Math.max(TILE,Math.min(WORLD_H-TILE,cow.wanderTarget.y));
-      cow.grazing=Math.random()<0.4;
-      if(cow.grazing)cow.grazingTimer=1.5+Math.random()*2;
-    }
+// Cow meshes
+const cowMeshes=[];cows.forEach(cow=>{const g=new THREE.Group(),ps=cow.patchSeed;const body=new THREE.Mesh(new THREE.BoxGeometry(26,17,44,3,3,3),matCowB);body.position.y=20;body.castShadow=true;g.add(body);const p1=new THREE.Mesh(new THREE.SphereGeometry(11+(ps%5),6,4),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.65}));p1.position.set(-8,23,-5+(ps%6));g.add(p1);const p2=new THREE.Mesh(new THREE.SphereGeometry(9+(ps%4),6,4),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.65}));p2.position.set(9,21,3);g.add(p2);const d1=new THREE.Mesh(new THREE.SphereGeometry(8+(ps%5),6,4),matCowD);d1.position.set(-15,19,-8);g.add(d1);const d2=new THREE.Mesh(new THREE.SphereGeometry(7,6,4),matCowD);d2.position.set(15,19,5);g.add(d2);const hg=new THREE.Group();hg.add(new THREE.Mesh(new THREE.BoxGeometry(13,14,15,2,2,2),matCowB));hg.add(new THREE.Mesh(new THREE.BoxGeometry(9,6,6),new THREE.MeshStandardMaterial({color:0xF0B8C0,roughness:0.55}))).position.set(0,-3,-9);const eGeo=new THREE.SphereGeometry(2.2,6,4),eMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.3});hg.add(new THREE.Mesh(eGeo,eMat)).position.set(-4.5,4,-8);hg.add(new THREE.Mesh(eGeo,eMat)).position.set(4.5,4,-8);const puGeo=new THREE.SphereGeometry(1.2,4,4),puMat=new THREE.MeshStandardMaterial({color:0x3a2510,roughness:0.2});hg.add(new THREE.Mesh(puGeo,puMat)).position.set(-4,4,-9.5);hg.add(new THREE.Mesh(puGeo,puMat)).position.set(4,4,-9.5);const hoGeo=new THREE.CylinderGeometry(1.2,0.3,9,6);const hL=new THREE.Mesh(hoGeo,matHorn);hL.position.set(-3.5,10,-3);hL.rotation.z=0.35;hg.add(hL);const hR=new THREE.Mesh(hoGeo,matHorn);hR.position.set(3.5,10,-3);hR.rotation.z=-0.35;hg.add(hR);hg.position.set(0,33,-22);g.add(hg);const legGeo=new THREE.CylinderGeometry(3.5,4,13,8);const lFL=new THREE.Mesh(legGeo,matCowB);lFL.position.set(-10,6.5,-15);g.add(lFL);const lFR=new THREE.Mesh(legGeo,matCowB);lFR.position.set(10,6.5,-15);g.add(lFR);const lBL=new THREE.Mesh(legGeo,matCowB);lBL.position.set(-10,6.5,15);g.add(lBL);const lBR=new THREE.Mesh(legGeo,matCowB);lBR.position.set(10,6.5,15);g.add(lBR);const hfGeo=new THREE.CylinderGeometry(3.5,3.2,3,8),hfMat=new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:0.45});[lFL,lFR,lBL,lBR].forEach(leg=>{const hf=new THREE.Mesh(hfGeo,hfMat);hf.position.copy(leg.position);hf.position.y-=6.5;g.add(hf)});const ug=new THREE.Group();ug.add(new THREE.Mesh(new THREE.SphereGeometry(8,8,6),matCowU)).scale.set(1,0.55,0.75);for(let t=-1;t<=1;t++)ug.add(new THREE.Mesh(new THREE.CylinderGeometry(1.8,2,5,6),matCowU)).position.set(t*4.5,-1,2);ug.position.set(0,12,21);g.add(ug);const tg=new THREE.Group();tg.add(new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.3,16,6),new THREE.MeshStandardMaterial({color:0xe0d8cc,roughness:0.55}))).position.y=8;tg.add(new THREE.Mesh(new THREE.SphereGeometry(2.5,6,4),matCowD)).position.y=16;tg.position.set(0,21,28);tg.rotation.x=Math.PI/2.5;g.add(tg);g.position.set(cow.x,0,cow.z);g.userData={hg,ug,tg,lFL,lFR,lBL,lBR};worldGroup.add(g);cowMeshes.push({group:g,cow})});
+console.log('step8: cows');
 
-    // Grazing
-    if(cow.grazing){
-      cow.grazingTimer-=dt;
-      if(cow.grazingTimer<=0){cow.grazing=false;cow.wanderTimer=0}
-    }
+// Player
+const playerGroup=new THREE.Group();
+playerGroup.add(new THREE.Mesh(new THREE.BoxGeometry(8,12,7,2,2,2),matShirt)).position.y=13;
+playerGroup.add(new THREE.Mesh(new THREE.SphereGeometry(5,8,6),matSkin)).position.y=22;
+playerGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(7,7.5,2,16),matHat)).position.y=26;
+playerGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(5,5.5,5,16),matHat)).position.y=29;
+playerGroup.add(new THREE.Mesh(new THREE.BoxGeometry(7,8,6),matPants)).position.y=5;
+playerGroup.add(new THREE.Mesh(new THREE.BoxGeometry(4,3,5),matBoots)).position.set(-2.5,1.5,1);
+playerGroup.add(new THREE.Mesh(new THREE.BoxGeometry(4,3,5),matBoots)).position.set(2.5,1.5,1);
+playerGroup.position.set(player.x,0,player.z);scene.add(playerGroup);
 
-    // Move toward target
-    if(cow!==milkingCow&&!cow.grazing){
-      const dx=cow.wanderTarget.x-cow.x;
-      const dy=cow.wanderTarget.y-cow.y;
-      const dist=Math.hypot(dx,dy);
-      if(dist>5){
-        const spd=25;
-        cow.x+=(dx/dist)*spd*dt;
-        cow.y+=(dy/dist)*spd*dt;
-        cow.wanderAngle=Math.atan2(dy,dx);
-      }
-    }
+// Clouds
+const cloudGroup=new THREE.Group();
+for(let i=0;i<30;i++){const cg=new THREE.Group();const n=3+Math.floor(Math.random()*6);for(let j=0;j<n;j++){const s=8+Math.random()*20;cg.add(new THREE.Mesh(new THREE.SphereGeometry(s,6,4),matCloud)).position.set((Math.random()-0.5)*35,(Math.random()-0.5)*10,(Math.random()-0.5)*20)}cg.position.set((Math.random()-0.5)*2500,350+Math.random()*200,(Math.random()-0.5)*2000);cg.userData={speed:0.3+Math.random()*1.5,baseX:cg.position.x};cloudGroup.add(cg)}
+scene.add(cloudGroup);
 
-    // Animation phase
-    cow.animPhase+=dt*2;
-    if(cow.grazing)cow.animPhase+=dt*4;
-  }
-}
+// Rain
+const rainGeo=new THREE.BufferGeometry();const rainCount=300;const rainPos=new Float32Array(rainCount*3);
+for(let i=0;i<rainCount*3;i+=3){rainPos[i]=Math.random()*WORLD_W;rainPos[i+1]=40+Math.random()*250;rainPos[i+2]=Math.random()*WORLD_H}
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rainPoints=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xaaccff,size:2,transparent:true,opacity:0.45,depthWrite:false}));
+rainPoints.visible=false;scene.add(rainPoints);
 
-// ── COW INTERACTION ──
-function findNearestCow(){
-  let best=null,bestDist=Infinity;
-  const px=player.x+player.w/2,py=player.y+player.h/2;
-  for(const cow of cows){
-    const d=Math.hypot(px-cow.x,py-cow.y);
-    if(d<90&&d<bestDist){best=cow;bestDist=d}
-  }
-  return best;
-}
+// Fireflies
+const fireflyGroup=new THREE.Group();const ffData=[];
+for(let i=0;i<25;i++){const m=new THREE.MeshBasicMaterial({color:0xc8ff96,transparent:true,opacity:0,depthWrite:false});const ff=new THREE.Mesh(new THREE.SphereGeometry(1.2,4,4),m);ff.position.set(Math.random()*WORLD_W,10+Math.random()*50,Math.random()*WORLD_H);fireflyGroup.add(ff);ffData.push({mesh:ff,phase:Math.random()*Math.PI*2,speed:0.5+Math.random()*2.5,baseY:ff.position.y})}
+scene.add(fireflyGroup);
 
-function startMilking(cow){
-  milkingCow=cow;
-  player.x=cow.x-20;player.y=cow.y+20;
-  document.getElementById('milking-hint').style.display='block';
-  document.getElementById('cow-milk-hud').style.display='flex';
-}
+// Sky
+const skyGeo=new THREE.SphereGeometry(1600,32,15);
+const skyMat=new THREE.ShaderMaterial({uniforms:{topColor:{value:new THREE.Color(0x5599cc)},bottomColor:{value:new THREE.Color(0xddeeff)},sunColor:{value:new THREE.Color(0xffffff)},sunPos:{value:new THREE.Vector3(500,600,-400)}},vertexShader:'varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 topColor,bottomColor,sunColor,sunPos;varying vec3 wp;void main(){float h=normalize(wp).y;vec3 sk=mix(bottomColor,topColor,max(pow(max(h,0.),.35),0.));vec3 sd=normalize(sunPos);float sg=smoothstep(.92,1.,dot(normalize(wp),sd))*.4;gl_FragColor=vec4(mix(sk,sunColor,sg),1.);}',side:THREE.BackSide,depthWrite:false});
+scene.add(new THREE.Mesh(skyGeo,skyMat));
+const sunMesh=new THREE.Mesh(new THREE.SphereGeometry(45,16,16),new THREE.MeshBasicMaterial({color:0xffffdd,depthWrite:false}));sunMesh.position.set(500,600,-500);scene.add(sunMesh);
 
-function stopMilking(){
-  milkingCow=null;
-  document.getElementById('milking-hint').style.display='none';
-  document.getElementById('cow-milk-hud').style.display='none';
-  document.getElementById('interact-prompt').style.display='none';
-}
+// Particles
+const particlePool=[];for(let i=0;i<80;i++){const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false});const p=new THREE.Mesh(new THREE.SphereGeometry(2,4,4),m);p.visible=false;p.userData={vx:0,vy:0,vz:0,life:0,age:0};scene.add(p);particlePool.push(p)}
+function spawnP(x,y,z,n,c){let s=0;for(const p of particlePool){if(s>=n)break;if(!p.visible||p.userData.age>=p.userData.life){p.position.set(x,y,z);p.userData.vx=(Math.random()-0.5)*70;p.userData.vy=25+Math.random()*50;p.userData.vz=(Math.random()-0.5)*70;p.userData.life=0.5+Math.random()*0.5;p.userData.age=0;p.material.color.set(c||'#ffffff');p.material.opacity=1;p.visible=true;s++}}}
 
-function tryMilkCow(wx,wy){
-  if(!milkingCow)return;
-  const cx=milkingCow.x,cy=milkingCow.y+18;
-  const dist=Math.hypot(wx-cx,wy-cy);
-  if(dist<40 && milkingCow.milkLeft>0){
-    const milkPerClick=1+upgradeLevels.milking*0.2;
-    milkingCow.milkLeft-=milkPerClick;
-    squirtTimer=0.12;
-    sfxSquirt();
-    spawnParticles(cx,cy+5,6,'#fff');
+console.log('step9: sky+fx');
 
-    if(Math.floor(milkingCow.milkLeft/milkPerClick)%8===0||milkingCow.milkLeft<=0){
-      milkBuckets++;
-      sfxBucket();
-      notify('+1 Milk Bucket 🥛');
-    }
+// GAME LOGIC
+function getTOD(){const m=gameTime%1440;if(m<360||m>=1320)return'night';if(m<480||m>=1140)return'dusk';return'day'}
+function getFTime(){let m=Math.floor(gameTime%1440);const h=Math.floor(m/60)%24,mn=m%60,ampm=h>=12?'PM':'AM',h12=h%12||12;return h12+':'+String(mn).padStart(2,'0')+' '+ampm}
+function getLL(){const m=gameTime%1440;if(m>=360&&m<480)return 0.45+(m-360)/120*0.55;if(m>=480&&m<1080)return 1;if(m>=1080&&m<1200)return 1-(m-1080)/120*0.55;if(m>=1200&&m<1320)return 0.45-(m-1200)/120*0.2;return 0.25}
+function notify(t){const e=document.createElement('div');e.className='notification';e.textContent=t;document.getElementById('notifications').appendChild(e);setTimeout(()=>e.remove(),2000)}
 
-    if(milkingCow.milkLeft<=0){
-      milkingCow.ready=false;
-      milkingCow.cooldown=15;
-      notify('🐄 Cow empty!');
-      stopMilking();
-    }
-  }
-}
+function movePlayer(dt){if(milkingCow||shopOpen){player.moving=false;return}let dx=0,dz=0;if(player.moveTarget&&!keys['KeyW']&&!keys['KeyA']&&!keys['KeyS']&&!keys['KeyD']&&!keys['ArrowUp']&&!keys['ArrowDown']&&!keys['ArrowLeft']&&!keys['ArrowRight']){const tdx=player.moveTarget.x-player.x,tdz=player.moveTarget.z-player.z,td=Math.hypot(tdx,tdz);if(td<8)player.moveTarget=null;else{dx=tdx/td;dz=tdz/td}}if(keys['KeyW']||keys['ArrowUp']){dz=-1;player.moveTarget=null}if(keys['KeyS']||keys['ArrowDown']){dz=1;player.moveTarget=null}if(keys['KeyA']||keys['ArrowLeft']){dx=-1;player.moveTarget=null}if(keys['KeyD']||keys['ArrowRight']){dx=1;player.moveTarget=null}if(dx||dz){const l=Math.hypot(dx,dz);dx/=l;dz/=l;player.dir=Math.atan2(dx,dz);player.moving=true;player.stepTimer+=dt;if(player.stepTimer>0.32){player.stepTimer=0;sfxStep()}}else{player.moving=false;player.stepTimer=0}const spd=player.speed*(1+upgradeLevels.speed*0.15)*dt,nx=player.x+dx*spd,nz=player.z+dz*spd;const m=12;const tl=Math.floor((nx+m)/TILE),tr=Math.floor((nx+20-m)/TILE),tt=Math.floor((nz+m)/TILE),tb=Math.floor((nz+20-m)/TILE);let ok=!(tl<0||tr>=MAP_W||tt<0||tb>=MAP_H);if(ok)for(let pz=tt;pz<=tb;pz++)for(let px=tl;px<=tr;px++)if(solid(map[pz][px]))ok=false;if(ok){player.x=nx;player.z=nz}else{const tlx=Math.floor((nx+m)/TILE),trx=Math.floor((nx+20-m)/TILE),ttz=Math.floor((player.z+m)/TILE),tbz=Math.floor((player.z+20-m)/TILE);let cx=true;for(let pz=ttz;pz<=tbz;pz++)for(let px=tlx;px<=trx;px++)if(solid(map[pz][px]))cx=false;if(cx)player.x=nx;const tlz=Math.floor((player.x+m)/TILE),trz=Math.floor((player.x+20-m)/TILE),ttz2=Math.floor((nz+m)/TILE),tbz2=Math.floor((nz+20-m)/TILE);let cz=true;for(let pz=ttz2;pz<=tbz2;pz++)for(let px=tlz;px<=trz;px++)if(solid(map[pz][px]))cz=false;if(cz)player.z=nz}player.x=Math.max(8,Math.min(WORLD_W-20,player.x));player.z=Math.max(8,Math.min(WORLD_H-20,player.z))}
 
-// ── FEEDING ──
-function tryFeedCow(){
-  if(!nearestCow||nearestCow===milkingCow)return;
-  if(carryingHay<=0){
-    notify('No hay! Pick up some at the hay barn 🏠');
-    return;
-  }
-  const amt=Math.min(carryingHay,20);
-  nearestCow.hunger=Math.min(100,nearestCow.hunger+amt*3);
-  carryingHay-=Math.ceil(amt/3);
-  notify(`🐄 Fed cow! Hunger: ${Math.floor(nearestCow.hunger)}%`);
-  beep(440,0.08,0.05,'sine');
-}
+function findNC(){let b=null,bd=Infinity;for(const c of cows){const d=Math.hypot(player.x-c.x,player.z-c.z);if(d<90&&d<bd){b=c;bd=d}}return b}
+function startMilk(c){milkingCow=c;player.x=c.x-30;player.z=c.z+30;document.getElementById('milking-hint').style.display='block';document.getElementById('cow-milk-hud').style.display='flex'}
+function stopMilk(){milkingCow=null;document.getElementById('milking-hint').style.display='none';document.getElementById('cow-milk-hud').style.display='none';document.getElementById('interact-prompt').style.display='none'}
+function tryMilk(wx,wz){if(!milkingCow)return;if(Math.hypot(wx-milkingCow.x,wz-milkingCow.z)<55&&milkingCow.milkLeft>0){const p=1+upgradeLevels.milking*0.2;milkingCow.milkLeft-=p;squirtTimer=0.12;sfxSquirt();spawnP(milkingCow.x,10,milkingCow.z+22,8,'#ffffff');if(Math.floor(milkingCow.milkLeft/p)%8===0||milkingCow.milkLeft<=0){milkBuckets++;sfxBucket();notify('+1 Milk Bucket 🥛')}if(milkingCow.milkLeft<=0){milkingCow.ready=false;milkingCow.cooldown=15;notify('🐄 Cow empty!');stopMilk()}}}
+function tryFeed(){if(!nearestCow||nearestCow===milkingCow)return;if(carryingHay<=0){notify('No hay! 🏠');return}const a=Math.min(carryingHay,20);nearestCow.hunger=Math.min(100,nearestCow.hunger+a*3);carryingHay-=Math.ceil(a/3);notify('🐄 Fed! Hunger: '+Math.floor(nearestCow.hunger)+'%');beep(440,0.08,0.05,'sine')}
+function tryHay(){for(const b of hayBales){if(Math.hypot(player.x-b.x,player.z-b.z)<60&&b.amount>0){const mc=2+upgradeLevels.capacity*2,t=Math.min(b.amount,mc-carryingHay);if(t>0){b.amount-=t;carryingHay+=t;notify('+'+t+' Hay 🌾 ('+carryingHay+'/'+mc+')');beep(330,0.06,0.04,'triangle')}return true}}return false}
+function tryCheese(){if(milkBuckets<3){notify('Need 3 milk! 🥛🥛🥛');return}milkBuckets-=3;cheeseWheels++;sfxCheese();spawnP(cheeseStation.x,17,cheeseStation.z,15,'#ffd700');notify('🧀 Made cheese! (+1)')}
 
-function tryCollectHay(){
-  for(const bale of hayBales){
-    const d=Math.hypot(player.x+player.w/2-bale.x,player.y+player.h/2-bale.y);
-    if(d<60&&bale.amount>0){
-      const maxCarry=2+upgradeLevels.capacity*2;
-      const take=Math.min(bale.amount,maxCarry-carryingHay);
-      if(take>0){
-        bale.amount-=take;
-        carryingHay+=take;
-        notify(`+${take} Hay 🌾 (${carryingHay}/${maxCarry})`);
-        beep(330,0.06,0.04,'triangle');
-      }
-      return true;
-    }
-  }
-  return false;
-}
+function gCost(id){return Math.floor(UPGRADES[id].cost*Math.pow(UPGRADES[id].costScale,upgradeLevels[id]))}
+function createCowMeshShort(cw){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(26,17,44,3,3,3),matCowB)).position.y=20;const hg=new THREE.Group();hg.add(new THREE.Mesh(new THREE.BoxGeometry(13,14,15,2,2,2),matCowB));hg.position.set(0,33,-22);g.add(hg);const lg=new THREE.CylinderGeometry(3.5,4,13,8);const lFL=new THREE.Mesh(lg,matCowB);lFL.position.set(-10,6.5,-15);g.add(lFL);const lFR=new THREE.Mesh(lg,matCowB);lFR.position.set(10,6.5,-15);g.add(lFR);const lBL=new THREE.Mesh(lg,matCowB);lBL.position.set(-10,6.5,15);g.add(lBL);const lBR=new THREE.Mesh(lg,matCowB);lBR.position.set(10,6.5,15);g.add(lBR);const ug=new THREE.Group();ug.add(new THREE.Mesh(new THREE.SphereGeometry(8,8,6),matCowU)).scale.set(1,0.55,0.75);ug.position.set(0,12,21);g.add(ug);g.userData={hg,ug,lFL,lFR,lBL,lBR};return g}
 
-// ── CHEESE MAKING ──
-function tryMakeCheese(){
-  if(milkBuckets<3){notify('Need 3 milk buckets for cheese! 🥛🥛🥛');return}
-  milkBuckets-=3;
-  cheeseWheels++;
-  sfxCheese();
-  spawnParticles(cheeseStation.x,cheeseStation.y+TILE/2,12,'#ffd700');
-  notify('🧀 Made cheese! (+1)');
-}
+window.buyUpgrade=function(id){const c=gCost(id);if(coins<c){notify('Not enough! 🪙');return}if(upgradeLevels[id]>=UPGRADES[id].max){notify('Max level! ⭐');return}if(id==='cowSlot'){if(cows.length>=maxCows){notify('Max cows! 🐄');return}const nx=32*TILE+32,nz=18*TILE+32;const nc={x:nx,z:nz,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,homeX:nx,homeZ:nz,wanderR:60,hunger:100,wanderAngle:0,wanderTarget:{x:nx,z:nz},wanderTimer:0,animPhase:Math.random()*Math.PI*2,patchSeed:Math.floor(Math.random()*200),grazing:false,grazingTimer:0};cows.push(nc);const cg=createCowMeshShort(nc);cg.position.set(nx,0,nz);worldGroup.add(cg);cowMeshes.push({group:cg,cow:nc});maxCows++}upgradeLevels[id]++;coins-=c;sfxBuy();notify('✅ '+UPGRADES[id].name+' Lv.'+upgradeLevels[id]+'!');renderShop()}
+window.toggleShop=function(){shopOpen=!shopOpen;const o=document.getElementById('shop-overlay');if(shopOpen){o.classList.add('open');renderShop()}else o.classList.remove('open')}
+function renderShop(){let h='';for(const[id,u]of Object.entries(UPGRADES)){const l=upgradeLevels[id],mx=l>=u.max;let c=gCost(id);if(id==='autoFeed'&&l>=u.max)c='---';else if(mx)c='MAX';const d=(id==='cowSlot'&&cows.length>=maxCows)?'disabled':'';h+='<div class="shop-item"><div class="info"><div class="name">'+u.name+(mx?' ⭐':'')+' '+'▮'.repeat(l)+'▯'.repeat(u.max-l)+'</div><div class="desc">'+u.desc+'</div></div><button class="buy-btn" onclick="buyUpgrade(\''+id+'\')" '+(mx||d?'disabled':'')+'>'+(mx?'MAX':'🪙 '+c)+'</button></div>'}document.getElementById('shop-items').innerHTML=h}
+console.log('step10: logic');
 
-// ── SHOP ──
-function getUpgradeCost(id){
-  const u=UPGRADES[id];
-  return Math.floor(u.cost*Math.pow(u.costScale,upgradeLevels[id]));
-}
-
-function buyUpgrade(id){
-  const cost=getUpgradeCost(id);
-  if(coins<cost){notify('Not enough coins! 🪙');return}
-  const lvl=upgradeLevels[id];
-  if(lvl>=UPGRADES[id].max){notify('Max level! ⭐');return}
-
-  if(id==='cowSlot'){
-    if(cows.length>=maxCows){notify('Max cows reached! 🐄');return}
-    const newHomeX=32*TILE+16,newHomeY=18*TILE+16;
-    cows.push({
-      x:newHomeX,y:newHomeY,ready:true,milkLeft:25,maxMilk:25,regen:0.6,cooldown:0,
-      homeX:newHomeX,homeY:newHomeY,wanderR:60,hunger:100,wanderAngle:0,
-      wanderTarget:{x:newHomeX,y:newHomeY},wanderTimer:0,animPhase:Math.random()*Math.PI*2,
-      patchSeed:Math.floor(Math.random()*100),grazing:false,grazingTimer:0
-    });
-    maxCows++;
-  }
-
-  upgradeLevels[id]++;
-  coins-=cost;
-  sfxBuy();
-  notify(`✅ ${UPGRADES[id].name} Lv.${upgradeLevels[id]}!`);
-  renderShop();
-}
-
-function toggleShop(){
-  shopOpen=!shopOpen;
-  const overlay=document.getElementById('shop-overlay');
-  if(shopOpen){overlay.classList.add('open');renderShop()}
-  else overlay.classList.remove('open');
-}
-
-function renderShop(){
-  const container=document.getElementById('shop-items');
-  let html='';
-  for(const [id,u] of Object.entries(UPGRADES)){
-    const lvl=upgradeLevels[id];
-    const maxed=lvl>=u.max;
-    let cost=getUpgradeCost(id);
-    if(id==='autoFeed'&&lvl>=u.max)cost='---';
-    else if(maxed)cost='MAX';
-    const disabled=(id==='cowSlot'&&cows.length>=maxCows)?'disabled':'';
-    html+=`<div class="shop-item">
-      <div class="info">
-        <div class="name">${u.name} ${maxed?'⭐':''} ${'▮'.repeat(lvl)}${'▯'.repeat(u.max-lvl)}</div>
-        <div class="desc">${u.desc}</div>
-      </div>
-      <button class="buy-btn" onclick="buyUpgrade('${id}')" ${maxed||disabled?'disabled':''}>
-        ${maxed?'MAX':'🪙 '+cost}
-      </button>
-    </div>`;
-  }
-  container.innerHTML=html;
-}
-
-// ── PARTICLES & NOTIFICATIONS ──
-function spawnParticles(x,y,count,color='#fff'){
-  for(let i=0;i<count;i++){
-    particles.push({
-      x,y,vx:(Math.random()-0.5)*80,vy:(Math.random()-0.5)*60-20,
-      life:0.4+Math.random()*0.3,age:0,color,size:1.5+Math.random()*2
-    });
-  }
-}
-function notify(text){
-  notifications.push({text,time:2});
-  const el=document.createElement('div');el.className='notification';el.textContent=text;
-  document.getElementById('notifications').appendChild(el);
-  setTimeout(()=>el.remove(),2000);
-}
-
-// ── MOUSE ──
-canvas.addEventListener('mousemove',e=>{
-  const r=canvas.getBoundingClientRect();
-  mouseWorldX=e.clientX-r.left+camera.x;
-  mouseWorldY=e.clientY-r.top+camera.y;
-});
-canvas.addEventListener('mousedown',e=>{
-  mouseDown=true;
-  const r=canvas.getBoundingClientRect();
-  const wx=e.clientX-r.left+camera.x;
-  const wy=e.clientY-r.top+camera.y;
-  if(milkingCow){tryMilkCow(wx,wy);return}
-  if(shopOpen)return;
-  // Click-to-move: set walk target (unless clicking a cow/interactable)
-  const clickedCow=cows.find(c=>Math.hypot(wx-c.x,wy-c.y)<50);
-  if(!clickedCow){
-    const tx=Math.floor(wx/TILE),ty=Math.floor(wy/TILE);
-    if(tx>=0&&tx<MAP_W&&ty>=0&&ty<MAP_H&&!solid(map[ty][tx])){
-      player.moveTarget={x:wx,y:wy};
-    }
-  }
-});
+// Input
+canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();const ndcX=((e.clientX-r.left)/r.width)*2-1,ndcY=-((e.clientY-r.top)/r.height)*2+1;const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(ndcX,ndcY),camera);const gp=new THREE.Plane(new THREE.Vector3(0,1,0),0),is=new THREE.Vector3();if(rc.ray.intersectPlane(gp,is)){mouseWorldX=is.x;mouseWorldZ=is.z}});
+canvas.addEventListener('mousedown',e=>{mouseDown=true;if(milkingCow){tryMilk(mouseWorldX,mouseWorldZ);return}if(shopOpen)return;const cc=cows.find(c=>Math.hypot(mouseWorldX-c.x,mouseWorldZ-c.z)<55);if(!cc){const tx=Math.floor(mouseWorldX/TILE),tz=Math.floor(mouseWorldZ/TILE);if(tx>=0&&tx<MAP_W&&tz>=0&&tz<MAP_H&&!solid(map[tz][tx]))player.moveTarget={x:mouseWorldX,z:mouseWorldZ}}});
 canvas.addEventListener('mouseup',()=>{mouseDown=false});
-
-// ── KEYBOARD ──
-window.addEventListener('keydown',e=>{
-  if(shopOpen){if(e.code==='KeyB')toggleShop();return}
-  keys[e.code]=true;
-
-  if(e.code==='KeyE'){
-    if(milkingCow){stopMilking();return}
-    const px=player.x+player.w/2,py=player.y+player.h/2;
-    // Sell milk
-    const sx=sellStation.x,sy=sellStation.y;
-    if(Math.hypot(px-sx,py-sy)<80&&milkBuckets>0){
-      const earned=milkBuckets*5;
-      coins+=earned;
-      notify(`Sold ${milkBuckets} milk for ${earned}🪙`);
-      milkBuckets=0;sfxSell();return;
-    }
-    // Make cheese
-    const cx=cheeseStation.x,cy=cheeseStation.y;
-    if(Math.hypot(px-cx,py-cy)<80){tryMakeCheese();return}
-    // Sell cheese
-    if(Math.hypot(px-sx,py-sy)<80&&cheeseWheels>0){
-      const earned=cheeseWheels*20;
-      coins+=earned;
-      notify(`Sold ${cheeseWheels} cheese for ${earned}🪙`);
-      cheeseWheels=0;sfxSell();return;
-    }
-    // Collect hay (only if near a bale; don't block milking otherwise)
-    if(carryingHay<2+upgradeLevels.capacity*2&&tryCollectHay())return
-    // Start milking
-    if(nearestCow&&nearestCow.ready){startMilking(nearestCow)}
-  }
-  if(e.code==='KeyF'){
-    if(milkingCow){return}
-    tryFeedCow();
-  }
-  if(e.code==='KeyB'){toggleShop()}
-  if(e.code==='Escape'){if(shopOpen)toggleShop();else if(milkingCow)stopMilking()}
-});
+window.addEventListener('keydown',e=>{if(shopOpen){if(e.code==='KeyB')window.toggleShop();return}keys[e.code]=true;if(e.code==='KeyE'){if(milkingCow){stopMilk();return}if(Math.hypot(player.x-sellStation.x,player.z-sellStation.z)<90&&milkBuckets>0){const v=milkBuckets*5;coins+=v;notify('Sold '+milkBuckets+' milk for '+v+'🪙');milkBuckets=0;sfxSell();return}if(Math.hypot(player.x-cheeseStation.x,player.z-cheeseStation.z)<90){tryCheese();return}if(Math.hypot(player.x-sellStation.x,player.z-sellStation.z)<90&&cheeseWheels>0){const v=cheeseWheels*20;coins+=v;notify('Sold '+cheeseWheels+' cheese for '+v+'🪙');cheeseWheels=0;sfxSell();return}if(carryingHay<2+upgradeLevels.capacity*2&&tryHay())return;if(nearestCow&&nearestCow.ready)startMilk(nearestCow)}if(e.code==='KeyF'){if(!milkingCow)tryFeed()}if(e.code==='KeyB')window.toggleShop();if(e.code==='Escape'){if(shopOpen)window.toggleShop();else if(milkingCow)stopMilk()}});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 
-// ── GAME LOOP ──
+function updateWeather(dt){weatherTimer+=dt;if(weatherTimer>weatherDuration){weatherTimer=0;weatherDuration=60+Math.random()*120;weather=Math.random()<0.3?'rain':'clear'}rainPoints.visible=weather==='rain'}
+
+function updateCows(dt){for(let i=0;i<cows.length;i++){const c=cows[i];c.hunger=Math.max(0,c.hunger-0.5*dt);if(upgradeLevels.autoFeed>0)c.hunger=Math.min(100,c.hunger+0.5*dt*0.3);if(!c.ready){c.cooldown-=dt*c.regen*(c.hunger>30?1:0.3);if(c.cooldown<=0){c.ready=true;c.milkLeft=Math.floor(c.maxMilk*(c.hunger/100));c.cooldown=0}}c.wanderTimer-=dt;if(c.wanderTimer<=0&&!c.grazing&&c!==milkingCow){c.wanderTimer=2+Math.random()*4;const a=Math.random()*Math.PI*2,d=10+Math.random()*c.wanderR;c.wanderTarget.x=Math.max(TILE,Math.min(WORLD_W-TILE,c.homeX+Math.cos(a)*d));c.wanderTarget.z=Math.max(TILE,Math.min(WORLD_H-TILE,c.homeZ+Math.sin(a)*d));c.grazing=Math.random()<0.4;if(c.grazing)c.grazingTimer=1.5+Math.random()*2}if(c.grazing){c.grazingTimer-=dt;if(c.grazingTimer<=0){c.grazing=false;c.wanderTimer=0}}if(c!==milkingCow&&!c.grazing){const dx=c.wanderTarget.x-c.x,dz=c.wanderTarget.z-c.z,dist=Math.hypot(dx,dz);if(dist>5){c.x+=(dx/dist)*25*dt;c.z+=(dz/dist)*25*dt;c.wanderAngle=Math.atan2(dx,dz)}}c.animPhase+=dt*2;if(c.grazing)c.animPhase+=dt*4;const cm=cowMeshes[i];if(!cm)continue;cm.group.position.x=c.x;cm.group.position.z=c.z;cm.group.rotation.y=c.wanderAngle;const ud=cm.group.userData;const bob=(c!==milkingCow&&!c.grazing)?Math.sin(c.animPhase*5)*2.5:0;if(ud.lFL){ud.lFL.position.y=6.5+bob;ud.lFR.position.y=6.5-bob}if(ud.lBL){ud.lBL.position.y=6.5-bob*0.6;ud.lBR.position.y=6.5+bob*0.6}if(ud.hg)ud.hg.rotation.x=c.grazing?0.45+Math.sin(c.animPhase*3)*0.1:0;if(ud.ug&&ud.ug.children[0]){ud.ug.children[0].material=c===milkingCow?matCowUA:matCowU}}}
+
+console.log('step11: input+ai');
+
+// Main loop
 let lastTime=performance.now();
+function update(dt){gameTime+=dt;movePlayer(dt);updateWeather(dt);updateCows(dt);nearestCow=findNC();
+  if(milkingCow&&mouseDown){squirtTimer-=dt;if(squirtTimer<=0)tryMilk(mouseWorldX,mouseWorldZ)}
+  for(const p of particlePool){if(!p.visible)continue;p.userData.age+=dt;if(p.userData.age>=p.userData.life){p.visible=false;continue}p.position.x+=p.userData.vx*dt;p.position.y+=p.userData.vy*dt;p.position.z+=p.userData.vz*dt;p.userData.vy-=60*dt;p.material.opacity=1-p.userData.age/p.userData.life}
+  for(const b of hayBales){if(b.amount<10)b.amount=Math.min(10,b.amount+dt*0.3)}
+  for(const hm of hayBaleMeshes)hm.group.scale.setScalar(0.55+hm.bale.amount/10*0.45);
+  if(weather==='rain'){const pos=rainPoints.geometry.attributes.position.array;for(let i=0;i<rainCount;i++){pos[i*3+1]-=(400+Math.random()*200)*dt;pos[i*3]-=25*dt;if(pos[i*3+1]<0){pos[i*3]=Math.random()*WORLD_W;pos[i*3+1]=180+Math.random()*100;pos[i*3+2]=Math.random()*WORLD_H}}rainPoints.geometry.attributes.position.needsUpdate=true}
+  playerGroup.position.x=player.x;playerGroup.position.z=player.z;playerGroup.rotation.y=player.dir;playerGroup.position.y=player.moving?Math.abs(Math.sin((player.bobPhase+=dt*11,player.bobPhase)))*2.5:0;
+  for(const c of cloudGroup.children){c.position.x=c.userData.baseX+gameTime*c.userData.speed*2;if(c.position.x>2000)c.position.x-=4000}
+  const ll=getLL(),tod=getTOD();sun.intensity=0.15+ll*3.2;ambient.intensity=0.08+ll*0.6;hemi.intensity=0.05+ll*0.5;
+  const dp=(gameTime%1440)/1440,sa=dp*Math.PI*2-Math.PI/2,sd=950;sun.position.set(Math.cos(sa)*sd,Math.sin(sa)*sd+150,-400);sunMesh.position.copy(sun.position);skyMat.uniforms.sunPos.value.copy(sun.position);
+  if(tod==='night'){skyMat.uniforms.topColor.value.set(0x0a0f28);skyMat.uniforms.bottomColor.value.set(0x111a3a);skyMat.uniforms.sunColor.value.set(0x223355);scene.fog=new THREE.FogExp2(0x0a0f28,0.00012);renderer.toneMappingExposure=0.35;matCloud.opacity=0.3;fireflyGroup.visible=true;sunMesh.material.color.set(0x334466)}
+  else if(tod==='dusk'){skyMat.uniforms.topColor.value.set(0x3a5080);skyMat.uniforms.bottomColor.value.set(0xff9966);skyMat.uniforms.sunColor.value.set(0xffcc88);scene.fog=new THREE.FogExp2(0xdd9966,0.00006);renderer.toneMappingExposure=0.75;matCloud.opacity=0.6;fireflyGroup.visible=false;sunMesh.material.color.set(0xff8844)}
+  else{skyMat.uniforms.topColor.value.set(0x5599cc);skyMat.uniforms.bottomColor.value.set(0xddeeff);skyMat.uniforms.sunColor.value.set(0xffffff);scene.fog=new THREE.FogExp2(0xbbccdd,0.00003);renderer.toneMappingExposure=1.1;matCloud.opacity=0.85;fireflyGroup.visible=false;sunMesh.material.color.set(0xffffdd)}
+  if(tod==='night'){for(const ff of ffData){ff.mesh.material.opacity=0.15+Math.sin(gameTime*ff.speed+ff.phase)*0.35;ff.mesh.position.y=ff.baseY+Math.sin(gameTime*ff.speed*1.5)*5}}
+  camera.position.x+=(player.x-camera.position.x)*0.04;camera.position.z+=(player.z+160-camera.position.z)*0.04;camera.position.y=190;camera.lookAt(player.x,5,player.z-20)}
 
-function update(dt){
-  gameTime+=dt*timeSpeed;
+function render(){renderer.render(scene,camera);const ms=3;minimapCtx.fillStyle='rgba(0,0,0,0.55)';minimapCtx.fillRect(0,0,144,108);for(let z=0;z<MAP_H;z++)for(let x=0;x<MAP_W;x++){const t=map[z][x];minimapCtx.fillStyle=t===0||t===9||t===10?'#4a7a2a':t===1?'#c4a46c':t===2?'#888':t===4?'#3a8fd4':t===5?'#5a3a1a':t===6?'#c0392b':t===7?'#A0522D':t===8?'#2a5a1a':t===11?'#8B6914':'#555';minimapCtx.fillRect(x*ms,z*ms,ms,ms)}minimapCtx.fillStyle='#e74c3c';minimapCtx.beginPath();minimapCtx.arc(player.x/TILE*ms,player.z/TILE*ms,3,0,Math.PI*2);minimapCtx.fill();minimapCtx.fillStyle='#fff';for(const c of cows)minimapCtx.fillRect(c.x/TILE*ms-1,c.z/TILE*ms-1,2,2);minimapCtx.fillStyle='#ffd700';minimapCtx.fillRect(sellStation.x/TILE*ms-1,sellStation.z/TILE*ms-1,2,2);minimapCtx.fillStyle='#ffaa00';minimapCtx.fillRect(cheeseStation.x/TILE*ms-1,cheeseStation.z/TILE*ms-1,2,2)}
 
-  movePlayer(dt);
-  updateCamera();
-  updateWeather(dt);
-  updateRain(dt);
-  updateCows(dt);
+// UI
+setInterval(()=>{document.getElementById('coins-display').textContent=coins;document.getElementById('milk-display').textContent=milkBuckets;document.getElementById('cheese-display').textContent=cheeseWheels;document.getElementById('time-text').textContent=getFTime();document.getElementById('time-hud').querySelector('.ico').textContent=getTOD()==='night'?'🌙':getTOD()==='dusk'?'🌅':'☀️';if(milkingCow)document.getElementById('cow-milk-amount').textContent=Math.floor(milkingCow.milkLeft);const prompt=document.getElementById('interact-prompt');if(milkingCow)prompt.style.display='none';else if(nearestCow&&nearestCow.ready&&nearestCow.hunger>0){prompt.style.display='block';prompt.innerHTML='Press <b>E</b> to start milking'}else if(Math.hypot(player.x-sellStation.x,player.z-sellStation.z)<95&&milkBuckets>0){prompt.style.display='block';prompt.innerHTML='Press <b>E</b> to sell '+milkBuckets+' milk ('+milkBuckets*5+'🪙)'}else if(Math.hypot(player.x-sellStation.x,player.z-sellStation.z)<95&&cheeseWheels>0){prompt.style.display='block';prompt.innerHTML='Press <b>E</b> to sell '+cheeseWheels+' cheese ('+cheeseWheels*20+'🪙)'}else if(Math.hypot(player.x-cheeseStation.x,player.z-cheeseStation.z)<95&&milkBuckets>=3){prompt.style.display='block';prompt.innerHTML='Press <b>E</b> to make cheese 🧀 (3 🥛)'}else if(nearestCow&&nearestCow.hunger<40&&carryingHay>0){prompt.style.display='block';prompt.innerHTML='Press <b>F</b> to feed cow 🌾'}else prompt.style.display='none'},150);
 
-  // Continuous milking
-  if(milkingCow&&mouseDown){
-    squirtTimer-=dt;
-    if(squirtTimer<=0)tryMilkCow(mouseWorldX,mouseWorldY);
-  }
+function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
 
-  // Cow regen
-  for(const cow of cows){
-    if(!cow.ready){
-      cow.cooldown-=dt;
-      if(cow.cooldown<=0){cow.ready=true;cow.milkLeft=cow.maxMilk;cow.cooldown=0}
-    }
-  }
-
-  nearestCow=findNearestCow();
-
-  // Particles
-  for(let i=particles.length-1;i>=0;i--){
-    const p=particles[i];
-    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=80*dt;p.age+=dt;
-    if(p.age>=p.life)particles.splice(i,1);
-  }
-
-  // Hay bale regen
-  for(const bale of hayBales){
-    if(bale.amount<10)bale.amount=Math.min(10,bale.amount+dt*0.3);
-  }
-}
-
-// ── RENDER ──
-// ── 2.5D HELPERS ──
-const WALL_DEPTH=12;
-function isWall(t){return t===5||t===6||t===11}
-function isFloor(t){return t===0||t===1||t===2||t===9||t===10||t===13}
-
-function tileAbove(x,y){return y>0?map[y-1][x]:null}
-function tileBelow(x,y){return y<MAP_H-1?map[y+1][x]:null}
-
-function drawDepthFace(sx,sy,w,h,color,darkColor){
-  ctx.fillStyle=darkColor;ctx.fillRect(sx,sy+h-WALL_DEPTH,w,WALL_DEPTH);
-  const dg=ctx.createLinearGradient(sx,sy+h-WALL_DEPTH,sx,sy+h);
-  dg.addColorStop(0,darkColor);dg.addColorStop(1,'#0a0804');
-  ctx.fillStyle=dg;ctx.fillRect(sx,sy+h-WALL_DEPTH,w,WALL_DEPTH);
-  ctx.fillStyle=color;ctx.fillRect(sx,sy+2,w,h-WALL_DEPTH-2);
-}
-
-function drawMap(){
-  const tod=getTimeOfDay();
-  const light=getLightLevel();
-  const ROWS=MAP_H,COLS=MAP_W;
-
-  // ── PASS 1: Floors + objects ──
-  for(let y=0;y<ROWS;y++){
-    for(let x=0;x<COLS;x++){
-      const sx=x*TILE-camera.x,sy=y*TILE-camera.y;
-      if(sx<-TILE||sx>W+TILE||sy<-TILE||sy>H+TILE)continue;
-      const t=map[y][x];
-      if(isWall(t))continue; // walls in pass 2
-
-      // ---- FLOORS ----
-      if(t===0){
-        const shade=0.85+((x*7+y*13)%5)*0.04;
-        ctx.fillStyle=`rgb(${Math.floor(90*shade)},${Math.floor(140*shade)},${Math.floor(55*shade)})`;
-        ctx.fillRect(sx,sy,TILE,TILE);
-        // Shadow from wall above
-        const ab=tileAbove(x,y);
-        if(ab!==null&&isWall(ab)){
-          ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(sx,sy-2,TILE,12);
-        }
-      }
-      else if(t===1){
-        ctx.fillStyle='#b8956e';ctx.fillRect(sx,sy,TILE,TILE);
-        ctx.fillStyle='#c4a47c';ctx.fillRect(sx,sy,TILE,2);
-        const ab=tileAbove(x,y);
-        if(ab!==null&&isWall(ab)){
-          ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(sx,sy-2,TILE,10);
-        }
-      }
-      else if(t===2){
-        ctx.fillStyle='#9e9e9e';ctx.fillRect(sx,sy,TILE,TILE);
-        ctx.fillStyle='#b0b0b0';ctx.fillRect(sx+2,sy+2,TILE-4,2);
-        const ab=tileAbove(x,y);
-        if(ab!==null&&isWall(ab)){
-          ctx.fillStyle='rgba(0,0,0,0.25)';ctx.fillRect(sx,sy-2,TILE,8);
-        }
-      }
-      else if(t===4){
-        ctx.fillStyle='#3a8fd4';ctx.fillRect(sx,sy,TILE,TILE);
-        const waveOff=Math.sin(x*0.8+gameTime*1.5)*Math.cos(y*0.6+gameTime);
-        ctx.fillStyle='rgba(255,255,255,0.15)';
-        ctx.fillRect(sx,sy+10+waveOff*6,TILE,4);
-      }
-
-      // ---- OBJECTS ----
-      else if(t===7){
-        // Water trough with 2.5D depth
-        const D=8;
-        ctx.fillStyle='#5a3520';ctx.fillRect(sx,sy+TILE-D,TILE,D); // depth face
-        ctx.fillStyle='#8B4513';ctx.fillRect(sx,sy,TILE,TILE-D+2);
-        ctx.fillStyle='#3a8fd4';ctx.fillRect(sx+4,sy+6,TILE-8,TILE-D-8);
-        ctx.fillStyle='rgba(255,255,255,0.2)';ctx.fillRect(sx+6,sy+8,TILE-12,3);
-        ctx.fillStyle='#A0522D';ctx.fillRect(sx,sy,TILE,4);
-        // Drop shadow
-        ctx.fillStyle='rgba(0,0,0,0.2)';ctx.fillRect(sx,sy+TILE,20,6);
-      }
-      else if(t===8){
-        // Tree with shadow
-        const sway=Math.sin(x*3+gameTime*0.5)*2;
-        // Drop shadow
-        ctx.fillStyle='rgba(0,0,0,0.18)';ctx.beginPath();
-        ctx.ellipse(sx+TILE/2+sway,sy+TILE/2+18,18,6,0,0,Math.PI*2);ctx.fill();
-        // Tree layers
-        ctx.fillStyle='#3d6623';ctx.beginPath();ctx.arc(sx+TILE/2+sway,sy+TILE/2+4,22,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#4a7a2a';ctx.beginPath();ctx.arc(sx+TILE/2+sway-4,sy+TILE/2,14,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#5a3a1a';ctx.fillRect(sx+TILE/2-4,sy+TILE/2-8,8,26);
-      }
-      else if(t===9){
-        const fx=sx+Math.sin(x*3+y*7)*6,fy=sy+Math.cos(x*5+y*3)*6;
-        ctx.fillStyle=['#ff6b8a','#ffcc00','#ff8844','#ff5599','#fff','#ff77aa','#ff9944'][(x+y*3)%7];
-        ctx.beginPath();ctx.arc(fx+TILE/2,fy+TILE/2,3.5,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#6b9e45';ctx.fillRect(fx+TILE/2-0.5,fy+TILE/2+2,1,8);
-      }
-      else if(t===10){
-        const gx=sx+(x%3-1)*5,gy=sy+(y%3-1)*5;
-        ctx.fillStyle='#5d9330';
-        for(let g=0;g<3;g++){
-          ctx.beginPath();ctx.moveTo(gx+g*4,gy+8);
-          ctx.lineTo(gx+g*4-2,gy-2);ctx.lineTo(gx+g*4+2,gy-2);
-          ctx.closePath();ctx.fill();
-        }
-      }
-      else if(t===12){
-        // Counter with 2.5D depth
-        const D=10;
-        ctx.fillStyle='#3a1a08';ctx.fillRect(sx,sy+TILE-D,TILE,D);
-        ctx.fillStyle='#6B3410';ctx.fillRect(sx,sy,TILE,TILE-D+2);
-        ctx.fillStyle='#8B4513';ctx.fillRect(sx,sy,TILE,4);
-        ctx.fillStyle='#d4a830';ctx.fillRect(sx+6,sy+4,TILE-12,TILE-D-2);
-        ctx.fillStyle='rgba(0,0,0,0.2)';ctx.fillRect(sx,sy+TILE,20,6);
-      }
-      else if(t===13){
-        const rs=4+((x*3+y*7)%5);
-        ctx.fillStyle='rgba(0,0,0,0.15)';ctx.beginPath();
-        ctx.arc(sx+TILE/2+((x*7)%8),sy+TILE/2+((y*3)%8)+3,rs*0.7,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#999';ctx.beginPath();
-        ctx.arc(sx+TILE/2+((x*7)%8),sy+TILE/2+((y*3)%8),rs,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#bbb';ctx.beginPath();
-        ctx.arc(sx+TILE/2+((x*7)%8)-1,sy+TILE/2+((y*3)%8)-2,rs*0.5,0,Math.PI*2);ctx.fill();
-      }
-
-      // Night darkening on floors
-      if(tod==='night'&&isFloor(t)){
-        ctx.fillStyle='rgba(5,10,30,0.55)';ctx.fillRect(sx,sy,TILE,TILE);
-      }else if(tod==='dusk'&&isFloor(t)){
-        ctx.fillStyle='rgba(20,15,40,0.25)';ctx.fillRect(sx,sy,TILE,TILE);
-      }
-    }
-  }
-
-  // ── PASS 2: Walls (render on top) ──
-  for(let y=0;y<ROWS;y++){
-    for(let x=0;x<COLS;x++){
-      const sx=x*TILE-camera.x,sy=y*TILE-camera.y;
-      if(sx<-TILE||sx>W+TILE||sy<-TILE||sy>H+TILE)continue;
-      const t=map[y][x];
-      if(!isWall(t))continue;
-
-      if(t===5){
-        // Barn roof (dark wood) — 2.5D
-        drawDepthFace(sx,sy,TILE,TILE,'#6b4423','#3a2010');
-        ctx.fillStyle='#6b4423';ctx.fillRect(sx,sy,2,TILE-WALL_DEPTH);
-        // Roof peak line
-        ctx.fillStyle='#5a3a1a';ctx.fillRect(sx,sy,TILE,3);
-      }
-      else if(t===6){
-        // Barn wall (red) — 2.5D with grain
-        drawDepthFace(sx,sy,TILE,TILE,'#c0392b','#6b1a18');
-        ctx.fillStyle='#d4403a';ctx.fillRect(sx,sy,TILE,3);
-        ctx.strokeStyle='rgba(0,0,0,0.08)';ctx.lineWidth=1;
-        if((x+y)%2===0){ctx.beginPath();ctx.moveTo(sx,sy+TILE/3);ctx.lineTo(sx+TILE,sy+TILE/3);ctx.stroke()}
-        // Shadow on tile below
-        const bl=tileBelow(x,y);
-        if(bl!==null&&!isWall(bl)){
-          ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(sx,sy+TILE-2,TILE,10);
-        }
-      }
-      else if(t===11){
-        // Fence — shorter 2.5D
-        const FD=8;
-        ctx.fillStyle='#5a4020';ctx.fillRect(sx,sy+TILE-FD,TILE,FD);
-        ctx.fillStyle='#c4a46c';ctx.fillRect(sx,sy,TILE,TILE-FD+2);
-        ctx.fillStyle='#8B6914';ctx.fillRect(sx+TILE/2-2,sy,4,TILE-FD);
-        ctx.fillStyle='#A07820';ctx.fillRect(sx+TILE/3,6,6,3);
-        ctx.fillStyle='#A07820';ctx.fillRect(sx+TILE*2/3,6,6,3);
-        // Post shadow
-        const fbl=tileBelow(x,y);
-        if(fbl!==null&&!isWall(fbl)){
-          ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(sx,sy+TILE-2,TILE,8);
-        }
-      }
-    }
-  }
-}
-
-function drawHayBales(){
-  for(const bale of hayBales){
-    const sx=bale.x-camera.x,sy=bale.y-camera.y;
-    if(sx<-40||sx>W+40||sy<-40||sy>H+40)continue;
-    // Shadow
-    ctx.fillStyle='rgba(0,0,0,0.2)';ctx.beginPath();ctx.roundRect(sx-12,sy-6,24,16,5);ctx.fill();
-    ctx.fillStyle='rgba(0,0,0,0.08)';ctx.beginPath();ctx.roundRect(sx-8,sy-2,20,12,4);ctx.fill();
-    // Hay bale
-    ctx.fillStyle='#e8c860';ctx.beginPath();ctx.roundRect(sx-14,sy-10,28,20,6);ctx.fill();
-    ctx.strokeStyle='#c4a020';ctx.lineWidth=1.5;ctx.stroke();
-    // Lines
-    ctx.strokeStyle='#d4b440';ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(sx-10,sy-8);ctx.lineTo(sx-10,sy+8);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(sx,sy-8);ctx.lineTo(sx,sy+8);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(sx+10,sy-8);ctx.lineTo(sx+10,sy+8);ctx.stroke();
-    // Count label
-    ctx.fillStyle='#5a3a1a';ctx.font='bold 10px "Segoe UI"';ctx.textAlign='center';
-    ctx.fillText(bale.amount,sx,sy-14);ctx.textAlign='start';
-  }
-}
-
-function drawCows(){
-  for(const cow of cows){
-    const sx=cow.x-camera.x,sy=cow.y-camera.y;
-    if(sx<-TILE||sx>W+TILE||sy<-TILE||sy>H+TILE)continue;
-    ctx.save();ctx.translate(sx,sy);
-
-    const grazingBob=cow.grazing?Math.sin(cow.animPhase*3)*2:0;
-    const idleBob=!cow.grazing&&cow!==milkingCow?Math.sin(cow.animPhase)*1:0;
-
-    // Shadow — main ellipse + offset shadow for depth
-    ctx.fillStyle='rgba(0,0,0,0.2)';
-    ctx.beginPath();ctx.ellipse(0,25+idleBob,32,10,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(0,0,0,0.1)';
-    ctx.beginPath();ctx.ellipse(5,27+idleBob,26,7,0,0,Math.PI*2);ctx.fill();
-
-    // Body
-    ctx.fillStyle='#F7F3EB';
-    ctx.beginPath();ctx.ellipse(0,4+idleBob,34,22,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#d4c9b8';ctx.lineWidth=1.3;ctx.stroke();
-
-    // White patches (per-cow variation)
-    const ps=cow.patchSeed;
-    ctx.fillStyle='#fff';
-    ctx.beginPath();ctx.ellipse(-12+(ps%5)-2,idleBob,14+(ps%3),9,0,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.ellipse(12-(ps%3),2+idleBob,10+(ps%4),7,0,0,Math.PI*2);ctx.fill();
-
-    // Dark patches
-    ctx.fillStyle='#2a2a2a';
-    ctx.beginPath();ctx.ellipse(-20+(ps%4),idleBob-4,9+(ps%3),11,0,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.ellipse(22-(ps%4),idleBob+2,8,9,0,0,Math.PI*2);ctx.fill();
-
-    // Legs (with slight walk bobbing when wandering)
-    const legBob=cow!==milkingCow&&!cow.grazing?Math.sin(cow.animPhase*5)*3:0;
-    function leg(lx,ly,off){
-      ctx.fillStyle='#F7F3EB';ctx.fillRect(lx-5,ly+off,10,16);
-      ctx.strokeStyle='#d4c9b8';ctx.lineWidth=0.8;ctx.strokeRect(lx-5,ly+off,10,16);
-      ctx.fillStyle='#3a3028';ctx.fillRect(lx-4,ly+12+off,8,4);
-    }
-    leg(-18,16,legBob);leg(10,16,-legBob);
-    leg(-22,18,-legBob*0.5);leg(8,18,legBob*0.5);
-    // Hooves
-    ctx.fillStyle='#2a2a2a';ctx.fillRect(-22,30+legBob*0.5,8,3);ctx.fillRect(-8,30-legBob,8,3);
-    ctx.fillRect(4,30-legBob*0.5,8,3);ctx.fillRect(12,30+legBob,8,3);
-
-    // Tail
-    ctx.strokeStyle='#ddd';ctx.lineWidth=3;ctx.lineCap='round';
-    const tailSwing=Math.sin(cow.animPhase*2)*8;
-    ctx.beginPath();ctx.moveTo(30,idleBob);ctx.quadraticCurveTo(42,tailSwing-5,40,tailSwing-15);ctx.stroke();
-    ctx.fillStyle='#3a3028';ctx.beginPath();ctx.arc(40,tailSwing-15,3,0,Math.PI*2);ctx.fill();
-
-    // Udder
-    ctx.fillStyle=milkingCow===cow?'#ff9999':'#F5C6CB';
-    ctx.beginPath();ctx.ellipse(2,20+idleBob,11,8,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#e8a0a8';ctx.lineWidth=0.8;ctx.stroke();
-    for(let t=-1;t<=1;t++){
-      ctx.fillStyle=milkingCow===cow?'#ff9999':'#F5C6CB';
-      ctx.beginPath();ctx.ellipse(2+t*4,26+idleBob,1.8,3.5,0,0,Math.PI*2);ctx.fill();
-    }
-
-    // Milk squirt animation
-    if(milkingCow===cow&&squirtTimer>0){
-      ctx.fillStyle='rgba(255,255,255,0.85)';
-      for(let s=0;s<3;s++){
-        ctx.beginPath();ctx.ellipse(-1+s*3,30+Math.random()*5,2,3+Math.random()*2,0,0,Math.PI*2);ctx.fill();
-      }
-    }
-
-    // Head (with grazing tilt)
-    const headAngle=cow.grazing?-0.5:0;
-    const hx=-36,hy=-6+idleBob+grazingBob;
-    ctx.save();ctx.translate(hx,hy);ctx.rotate(headAngle);
-    ctx.fillStyle='#F7F3EB';ctx.beginPath();ctx.ellipse(0,0,13,15,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#d4c9b8';ctx.lineWidth=1;ctx.stroke();
-    ctx.fillStyle='#2a2a2a';ctx.beginPath();ctx.ellipse(3,-5,8,7,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#F7F3EB';ctx.beginPath();ctx.ellipse(-8,-10,6,4,-0.3,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#F5C6CB';ctx.beginPath();ctx.ellipse(-8,-10,4,2.5,-0.3,0,Math.PI*2);ctx.fill();
-
-    // Eyes
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-3,-3,3.5,4.5,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#4a3520';ctx.beginPath();ctx.ellipse(-2,-3,2,2.5,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-1,-4,0.8,1.2,0,0,Math.PI*2);ctx.fill();
-
-    // Horns
-    ctx.fillStyle='#ddd';
-    ctx.beginPath();ctx.moveTo(-2,-14);ctx.quadraticCurveTo(-9,-24,-4,-26);
-    ctx.quadraticCurveTo(0,-18,2,-14);ctx.fill();ctx.strokeStyle='#aaa';ctx.stroke();
-    ctx.beginPath();ctx.moveTo(2,-14);ctx.quadraticCurveTo(9,-24,4,-26);
-    ctx.quadraticCurveTo(0,-18,-2,-14);ctx.fill();ctx.stroke();
-    ctx.restore(); // head rotation
-
-    // Milk bar
-    const barW=40,barH=4,barX=-barW/2,barY=-34;
-    ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(barX,barY,barW,barH);
-    const pct=cow.milkLeft/cow.maxMilk;
-    ctx.fillStyle=pct>0.4?'#4af':'#f66';ctx.fillRect(barX,barY,barW*pct,barH);
-    ctx.fillStyle='#fff';ctx.font='bold 8px "Segoe UI"';ctx.textAlign='center';
-    ctx.fillText(Math.floor(cow.milkLeft)+'L',0,barY-2);ctx.textAlign='start';
-
-    // Hunger bar
-    const hBarY=barY-8;
-    ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(barX,hBarY,barW,3);
-    const hpct=cow.hunger/100;
-    ctx.fillStyle=hpct>0.4?'#8BC34A':(hpct>0.2?'#FFC107':'#f44336');
-    ctx.fillRect(barX,hBarY,barW*hpct,3);
-
-    // Ready / hungry indicator
-    if(cow.ready&&cow!==milkingCow){
-      ctx.fillStyle='#4f4';ctx.beginPath();ctx.arc(0,-48,3.5,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='rgba(0,255,0,0.12)';ctx.beginPath();ctx.arc(0,-48,7,0,Math.PI*2);ctx.fill();
-    }
-    if(cow.hunger<30&&cow!==milkingCow){
-      ctx.fillStyle='#f66';ctx.beginPath();ctx.arc(0,-54,3,0,Math.PI*2);ctx.fill();
-    }
-
-    // Nearest highlight
-    if(cow===nearestCow&&!milkingCow){
-      ctx.strokeStyle='rgba(255,215,0,0.4)';ctx.lineWidth=2;ctx.setLineDash([3,3]);
-      ctx.beginPath();ctx.ellipse(0,4+idleBob,40,28,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-    }
-
-    ctx.restore();
-  }
-}
-
-function drawSellStation(){
-  const sx=sellStation.x-camera.x,sy=sellStation.y-camera.y;
-  if(sx<-TILE||sx>W+TILE||sy<-TILE||sy>H+TILE)return;
-  // Roof
-  ctx.fillStyle='#c0392b';ctx.beginPath();ctx.moveTo(sx-8,sy);ctx.lineTo(sx+TILE/2,sy-24);ctx.lineTo(sx+TILE+8,sy);ctx.fill();
-  ctx.strokeStyle='#8B4513';ctx.lineWidth=2;ctx.stroke();
-  // Counter
-  ctx.fillStyle='#6B3410';ctx.fillRect(sx,sy,TILE,TILE);
-  ctx.fillStyle='#8B4513';ctx.fillRect(sx,sy,TILE,4);
-  ctx.fillStyle='#d4a830';ctx.fillRect(sx+6,sy+4,TILE-12,28);
-  // Sign
-  ctx.fillStyle='#fff';ctx.font='bold 10px "Segoe UI"';ctx.textAlign='center';
-  ctx.fillText('🥛 SELL',sx+TILE/2,sy+20);ctx.fillText('MILK',sx+TILE/2,sy+32);ctx.textAlign='start';
-
-  // Cheese sign if player has cheese
-  if(cheeseWheels>0){
-    ctx.fillStyle='#ffd700';ctx.font='bold 9px "Segoe UI"';ctx.textAlign='center';
-    ctx.fillText(`🧀 x${cheeseWheels}`,sx+TILE/2,sy+44);ctx.textAlign='start';
-  }
-}
-
-function drawCheeseStation(){
-  const sx=cheeseStation.x-camera.x,sy=cheeseStation.y-camera.y;
-  if(sx<-TILE||sx>W+TILE||sy<-TILE||sy>H+TILE)return;
-  ctx.fillStyle='#6B3410';ctx.fillRect(sx,sy,TILE,TILE);
-  ctx.fillStyle='#8B4513';ctx.fillRect(sx,sy,TILE,4);
-  ctx.fillStyle='#d4a830';ctx.fillRect(sx+6,sy+4,TILE-12,20);
-  ctx.fillStyle='#fff';ctx.font='bold 9px "Segoe UI"';ctx.textAlign='center';
-  ctx.fillText('🧀',sx+TILE/2,sy+16);
-  ctx.fillText('CHEESE',sx+TILE/2,sy+26);ctx.textAlign='start';
-  // Cheese wheel icon
-  ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(sx+TILE/2,sy+36,8,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#e8c860';ctx.beginPath();ctx.arc(sx+TILE/2,sy+36,5,0,Math.PI*2);ctx.fill();
-}
-
-function drawPlayer(){
-  const sx=player.x-camera.x,sy=player.y-camera.y;
-  // Drop shadow — oval on ground
-  ctx.fillStyle='rgba(0,0,0,0.3)';
-  ctx.beginPath();ctx.ellipse(sx+player.w/2,sy+player.h-1,9,4,0,0,Math.PI*2);ctx.fill();
-  // Shadow offset (sun direction)
-  ctx.fillStyle='rgba(0,0,0,0.12)';
-  ctx.beginPath();ctx.ellipse(sx+player.w/2+4,sy+player.h+1,7,3,0,0,Math.PI*2);ctx.fill();
-
-  // Body
-  ctx.fillStyle='#3498db';
-  ctx.beginPath();ctx.roundRect(sx+5,sy+10,12,16,5);ctx.fill();
-  ctx.strokeStyle='#2980b9';ctx.lineWidth=1;ctx.stroke();
-
-  // Overalls straps
-  ctx.fillStyle='#2980b9';ctx.fillRect(sx+6,sy+10,4,14);ctx.fillRect(sx+12,sy+10,4,14);
-
-  // Head
-  ctx.fillStyle='#f5c6a0';ctx.beginPath();ctx.arc(sx+player.w/2,sy+6,7.5,0,Math.PI*2);ctx.fill();
-
-  // Hat
-  ctx.fillStyle='#8B6914';ctx.beginPath();ctx.ellipse(sx+player.w/2,sy+1,11,4,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#A07820';ctx.fillRect(sx+player.w/2-7,sy-6,14,8);
-
-  // Boots
-  ctx.fillStyle='#5a4a3a';ctx.fillRect(sx+6,sy+24,5,5);ctx.fillRect(sx+11,sy+24,5,5);
-
-  // Milking stance indicator
-  if(milkingCow){
-    ctx.fillStyle='rgba(255,255,255,0.25)';
-    ctx.beginPath();ctx.arc(sx+player.w/2,sy+player.h/2,18,0,Math.PI*2);ctx.fill();
-  }
-
-  // Carrying hay indicator
-  if(carryingHay>0){
-    ctx.fillStyle='#e8c860';ctx.beginPath();ctx.roundRect(sx-2,sy-8,26,10,4);ctx.fill();
-    ctx.fillStyle='#5a3a1a';ctx.font='bold 9px "Segoe UI"';ctx.textAlign='center';
-    ctx.fillText('🌾'+carryingHay,sx+player.w/2,sy-1);ctx.textAlign='start';
-  }
-}
-
-function drawParticles(){
-  for(const p of particles){
-    const sx=p.x-camera.x,sy=p.y-camera.y;
-    const alpha=1-p.age/p.life;
-    ctx.fillStyle=`rgba(255,255,255,${alpha})`;
-    ctx.beginPath();ctx.arc(sx,sy,p.size*(1-p.age/p.life),0,Math.PI*2);ctx.fill();
-  }
-}
-
-function drawRain(){
-  if(weather!=='rain')return;
-  ctx.strokeStyle='rgba(180,200,255,0.3)';ctx.lineWidth=1;
-  for(const r of raindrops){
-    const sx=r.x-camera.x,sy=r.y-camera.y;
-    if(sx<0||sx>W||sy<0||sy>H)continue;
-    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+2,sy+6);ctx.stroke();
-  }
-}
-
-function drawCursor(){
-  // Click-to-move destination marker
-  if(player.moveTarget&&!milkingCow){
-    const msx=player.moveTarget.x-camera.x,msy=player.moveTarget.y-camera.y;
-    const pulse=Math.sin(gameTime*4)*2+2;
-    ctx.strokeStyle='rgba(255,255,255,0.7)';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(msx,msy,6+pulse,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,0.3)';ctx.beginPath();ctx.arc(msx,msy,3,0,Math.PI*2);ctx.fill();
-  }
-  if(!milkingCow)return;
-  const sx=mouseWorldX-camera.x,sy=mouseWorldY-camera.y;
-  ctx.strokeStyle='#fff';ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(sx,sy,7,0,Math.PI*2);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(sx-4,sy);ctx.lineTo(sx+4,sy);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(sx,sy-4);ctx.lineTo(sx,sy+4);ctx.stroke();
-}
-
-function drawMinimap(){
-  const ms=3,mx=W-170,my=H-120,mw=MAP_W*ms,mh=MAP_H*ms;
-  ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(mx-3,my-3,mw+6,mh+6);
-  for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){
-    const t=map[y][x];
-    if(t===0||t===9||t===10)ctx.fillStyle='#6b9e45';
-    else if(t===1)ctx.fillStyle='#c4a46c';
-    else if(t===2)ctx.fillStyle='#9e9e9e';
-    else if(t===4)ctx.fillStyle='#3a8fd4';
-    else if(t===5)ctx.fillStyle='#5a3a1a';
-    else if(t===6)ctx.fillStyle='#c0392b';
-    else if(t===7)ctx.fillStyle='#A0522D';
-    else if(t===8)ctx.fillStyle='#3a6a1a';
-    else if(t===11)ctx.fillStyle='#8B6914';
-    else ctx.fillStyle='#555';
-    ctx.fillRect(mx+x*ms,my+y*ms,ms,ms);
-  }
-  // Player
-  ctx.fillStyle='#e74c3c';ctx.beginPath();ctx.arc(mx+player.x/TILE*ms,my+player.y/TILE*ms,4,0,Math.PI*2);ctx.fill();
-  // Cows
-  ctx.fillStyle='#fff';for(const c of cows)ctx.fillRect(mx+c.x/TILE*ms-1,my+c.y/TILE*ms-1,2,2);
-  // Stations
-  ctx.fillStyle='#ffd700';ctx.fillRect(mx+sellStation.x/TILE*ms-1,my+sellStation.y/TILE*ms-1,2,2);
-  ctx.fillStyle='#ffaa00';ctx.fillRect(mx+cheeseStation.x/TILE*ms-1,my+cheeseStation.y/TILE*ms-1,2,2);
-}
-
-function drawNightOverlay(){
-  const tod=getTimeOfDay();
-  if(tod==='night'){
-    ctx.fillStyle='rgba(5,8,25,0.35)';
-    ctx.fillRect(0,0,W,H);
-    // Fireflies
-    ctx.fillStyle='rgba(200,255,150,0.5)';
-    for(let i=0;i<15;i++){
-      const fx=((i*8731+gameTime*40*i)%W);
-      const fy=((i*5927+gameTime*30*i)%H);
-      const glow=Math.sin(gameTime*3+i)*0.5+0.5;
-      ctx.beginPath();ctx.arc(fx,fy,2+glow*2,0,Math.PI*2);ctx.fill();
-    }
-  }else if(tod==='dusk'){
-    ctx.fillStyle='rgba(20,10,30,0.2)';
-    ctx.fillRect(0,0,W,H);
-  }
-}
-
-function render(){
-  ctx.clearRect(0,0,W,H);
-  drawMap();
-  drawHayBales();
-  drawSellStation();
-  drawCheeseStation();
-  drawCows();
-  drawPlayer();
-  drawParticles();
-  drawRain();
-  drawCursor();
-  drawMinimap();
-  drawNightOverlay();
-}
-
-// ── UI LOOP ──
-setInterval(()=>{
-  document.getElementById('coins-display').textContent=coins;
-  document.getElementById('milk-display').textContent=milkBuckets;
-  document.getElementById('cheese-display').textContent=cheeseWheels;
-  document.getElementById('time-text').textContent=getFormattedTime();
-  const timeIcon=document.getElementById('time-hud').querySelector('.ico');
-  const tod=getTimeOfDay();
-  timeIcon.textContent=tod==='night'?'🌙':tod==='dusk'?'🌅':'☀️';
-
-  if(milkingCow){
-    document.getElementById('cow-milk-amount').textContent=Math.floor(milkingCow.milkLeft);
-  }
-
-  const prompt=document.getElementById('interact-prompt');
-  const px=player.x+player.w/2,py=player.y+player.h/2;
-  if(milkingCow){prompt.style.display='none'}
-  else if(nearestCow&&nearestCow.ready&&nearestCow.hunger>0){
-    prompt.style.display='block';
-    prompt.innerHTML='Press <b>E</b> to start milking';
-  }else if(Math.hypot(px-sellStation.x,py-sellStation.y)<80&&milkBuckets>0){
-    prompt.style.display='block';
-    prompt.innerHTML=`Press <b>E</b> to sell ${milkBuckets} milk (${milkBuckets*5}🪙)`;
-  }else if(Math.hypot(px-sellStation.x,py-sellStation.y)<80&&cheeseWheels>0){
-    prompt.style.display='block';
-    prompt.innerHTML=`Press <b>E</b> to sell ${cheeseWheels} cheese (${cheeseWheels*20}🪙)`;
-  }else if(Math.hypot(px-cheeseStation.x,py-cheeseStation.y)<80&&milkBuckets>=3){
-    prompt.style.display='block';
-    prompt.innerHTML='Press <b>E</b> to make cheese 🧀 (3 🥛)';
-  }else if(nearestCow&&nearestCow.hunger<40&&carryingHay>0){
-    prompt.style.display='block';
-    prompt.innerHTML='Press <b>F</b> to feed cow 🌾';
-  }else{prompt.style.display='none'}
-},150);
-
-// ── MAIN LOOP ──
-function loop(now){
-  const dt=Math.min((now-lastTime)/1000,0.1);
-  lastTime=now;
-  update(dt);
-  render();
-  requestAnimationFrame(loop);
-}
+function loop(now){const dt=Math.min((now-lastTime)/1000,0.1);lastTime=now;update(dt);render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+canvas.addEventListener('click',()=>{if(audioCtx.state==='suspended')audioCtx.resume()},{once:true});
+window.addEventListener('keydown',()=>{if(audioCtx.state==='suspended')audioCtx.resume()},{once:true});
+console.log('🐄 Game loop started!');
 </script>
 </body>
 </html>
