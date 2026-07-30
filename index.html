@@ -701,6 +701,218 @@
     justify-content: center;
   }
 
+  /* ── CONTACT ── */
+  .contact-section {
+    padding: 110px 80px;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-section::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(245,184,0,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .contact-header { text-align: center; margin-bottom: 56px; position: relative; z-index: 1; }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .contact-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 40px 36px;
+    border: 1px solid var(--border);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .contact-card:hover {
+    box-shadow: 0 16px 40px rgba(10,30,92,0.08);
+    border-color: rgba(26,86,219,0.15);
+    transform: translateY(-3px);
+  }
+  .contact-card h3 {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 24px;
+    color: var(--blue-deep);
+    letter-spacing: -0.5px;
+  }
+  .contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .contact-item:last-child { margin-bottom: 0; }
+  .contact-icon-wrap {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: var(--blue-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--blue);
+  }
+  .contact-item-text { flex: 1; }
+  .contact-item-text .ci-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-light);
+    margin-bottom: 3px;
+  }
+  .contact-item-text .ci-value {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .contact-item-text .ci-value a {
+    color: var(--blue);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .contact-item-text .ci-value a:hover { color: var(--blue-dark); }
+
+  /* contact form */
+  .contact-form { display: flex; flex-direction: column; gap: 16px; }
+  .contact-form input,
+  .contact-form textarea {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #f9fafb;
+    color: var(--text);
+    transition: all 0.2s;
+    outline: none;
+    resize: vertical;
+  }
+  .contact-form input:focus,
+  .contact-form textarea:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(26,86,219,0.1);
+  }
+  .contact-form textarea { min-height: 100px; }
+  .contact-form .btn-primary { align-self: flex-start; }
+
+  /* ── NEWS ── */
+  .news-section {
+    padding: 110px 80px;
+    background:
+      linear-gradient(180deg, #fff 0%, rgba(232,240,254,0.4) 60%, #fff 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .news-section::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(245,184,0,0.07) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .news-header { text-align: center; margin-bottom: 56px; position: relative; z-index: 1; }
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    max-width: 1160px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .news-card {
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 48px rgba(10,30,92,0.1);
+    border-color: rgba(26,86,219,0.15);
+  }
+  .news-img {
+    height: 180px;
+    position: relative;
+    overflow: hidden;
+  }
+  .news-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+  .news-card:hover .news-img img { transform: scale(1.06); }
+  .news-date {
+    position: absolute;
+    top: 14px; left: 14px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    color: var(--blue);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .news-body { padding: 24px 26px 28px; flex: 1; display: flex; flex-direction: column; }
+  .news-tag {
+    display: inline-block;
+    background: var(--blue-light);
+    color: var(--blue);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    align-self: flex-start;
+  }
+  .news-body h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--blue-deep);
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .news-body .news-excerpt {
+    font-size: 13.5px;
+    color: var(--text-light);
+    line-height: 1.65;
+    margin-bottom: 16px;
+    flex: 1;
+  }
+  .news-readmore {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: gap 0.25s;
+    align-self: flex-start;
+  }
+  .news-readmore:hover { gap: 9px; }
+
   /* ── FOOTER ── */
   footer {
     text-align: center;
@@ -734,6 +946,10 @@
     .recipes-grid { grid-template-columns: 1fr; }
     .play-wrapper { padding: 60px 20px; }
     .modal iframe { height: 480px; }
+    .contact-section { padding: 60px 20px; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .news-section { padding: 60px 20px; }
+    .news-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -747,6 +963,8 @@
     <a href="#heritage" data-i18n="nav.heritage">Heritage</a>
     <a href="#recipes" data-i18n="nav.recipes">Recipes</a>
     <a href="#play" data-i18n="nav.play">Play</a>
+    <a href="#news" data-i18n="nav.news">News</a>
+    <a href="#contact" data-i18n="nav.contact">Contact</a>
     <button class="lang-btn" onclick="toggleLang()" id="langBtn">Shqip</button>
   </div>
 </nav>
@@ -958,6 +1176,115 @@
   </div>
 </div>
 
+
+<!-- CONTACT -->
+<div class="contact-section" id="contact">
+  <div class="contact-header">
+    <div class="section-label" data-i18n="contact.label">Contact Us</div>
+    <h2 class="section-h2" data-i18n="contact.heading">Get in touch with Vita</h2>
+    <p class="section-sub" style="margin:0 auto 0 auto" data-i18n="contact.sub">Have questions about our products, want to partner with us, or just want to say hello? We'd love to hear from you.</p>
+  </div>
+  <div class="contact-grid">
+    <!-- Info card -->
+    <div class="contact-card">
+      <h3 data-i18n="contact.info">Reach Us</h3>
+      <div class="contact-item">
+        <div class="contact-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="contact-item-text">
+          <div class="ci-label" data-i18n="contact.address_label">Address</div>
+          <div class="ci-value">Rruga e Dritës 142,<br>10000 Pristina, Kosovo</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="contact-item-text">
+          <div class="ci-label" data-i18n="contact.phone_label">Phone</div>
+          <div class="ci-value"><a href="tel:+38344123456">+383 44 123 456</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="contact-item-text">
+          <div class="ci-label" data-i18n="contact.email_label">Email</div>
+          <div class="ci-value"><a href="mailto:info@vita-ks.com">info@vita-ks.com</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="contact-item-text">
+          <div class="ci-label" data-i18n="contact.hours_label">Working Hours</div>
+          <div class="ci-value" data-i18n="contact.hours">Mon–Fri: 8:00 – 18:00<br>Sat: 8:00 – 14:00</div>
+        </div>
+      </div>
+    </div>
+    <!-- Form card -->
+    <div class="contact-card">
+      <h3 data-i18n="contact.form_title">Send a Message</h3>
+      <form class="contact-form" onsubmit="handleContact(event)">
+        <input type="text" placeholder="Your Name" required data-i18n-placeholder="contact.name_placeholder">
+        <input type="email" placeholder="Your Email" required data-i18n-placeholder="contact.email_placeholder">
+        <textarea placeholder="Your Message" required data-i18n-placeholder="contact.msg_placeholder"></textarea>
+        <button type="submit" class="btn btn-primary" data-i18n="contact.send">Send Message</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- NEWS -->
+<div class="news-section" id="news">
+  <div class="news-header">
+    <div class="section-label" data-i18n="news.label">News & Stories</div>
+    <h2 class="section-h2" data-i18n="news.heading">What's happening at Vita</h2>
+    <p class="section-sub" style="margin:0 auto 0 auto" data-i18n="news.sub">The latest from our farms, new products, community stories, and dairy industry updates.</p>
+  </div>
+  <div class="news-grid">
+    <div class="news-card">
+      <div class="news-img">
+        <img src="https://images.unsplash.com/photo-1528505086635-4c69d5f10908?w=600&q=80" alt="EU certification">
+        <span class="news-date">Jul 22, 2026</span>
+      </div>
+      <div class="news-body">
+        <span class="news-tag" data-i18n="news.cert.tag">Quality</span>
+        <h3 data-i18n="news.cert.title">Vita Earns EU Organic Certification</h3>
+        <p class="news-excerpt" data-i18n="news.cert.excerpt">Our entire product line has been awarded EU organic certification, making Vita the first Kosovar dairy to achieve this milestone. A proud moment for our farmers.</p>
+        <a href="#" class="news-readmore" data-i18n="news.readmore">Read more <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="8" x2="13" y2="8"/><polyline points="9 4 13 8 9 12"/></svg></a>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img">
+        <img src="https://images.unsplash.com/photo-1596733430284-f7437764b1a9?w=600&q=80" alt="New farm">
+        <span class="news-date">Jun 14, 2026</span>
+      </div>
+      <div class="news-body">
+        <span class="news-tag" data-i18n="news.farm.tag">Community</span>
+        <h3 data-i18n="news.farm.title">50 New Family Farms Join Vita Network</h3>
+        <p class="news-excerpt" data-i18n="news.farm.excerpt">We're thrilled to welcome 50 new family farms from the Dukagjini region, expanding our network to over 350 partners and strengthening rural Kosovo's economy.</p>
+        <a href="#" class="news-readmore" data-i18n="news.readmore">Read more <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="8" x2="13" y2="8"/><polyline points="9 4 13 8 9 12"/></svg></a>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img">
+        <img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80" alt="New product">
+        <span class="news-date">May 03, 2026</span>
+      </div>
+      <div class="news-body">
+        <span class="news-tag" data-i18n="news.product.tag">New Product</span>
+        <h3 data-i18n="news.product.title">Introducing Vita Mountain Yogurt</h3>
+        <p class="news-excerpt" data-i18n="news.product.excerpt">Our newest creation: a rich, high-protein yogurt made exclusively from milk collected at alpine pastures above 1,500m. Available in stores this summer.</p>
+        <a href="#" class="news-readmore" data-i18n="news.readmore">Read more <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="8" x2="13" y2="8"/><polyline points="9 4 13 8 9 12"/></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- PLAY -->
 <div class="play-wrapper" id="play">
   <div class="play-content">
@@ -1013,6 +1340,8 @@ const i18n = {
   'nav.heritage':      { en: 'Heritage',             sq: 'Trashëgimia' },
   'nav.recipes':      { en: 'Recipes',              sq: 'Receta' },
   'nav.play':          { en: 'Play',                 sq: 'Luaj' },
+  'nav.contact':       { en: 'Contact',              sq: 'Kontakti' },
+  'nav.news':          { en: 'News',                 sq: 'Lajme' },
   'hero.badge':        { en: 'Proudly from Kosovo',  sq: 'Me Krenari nga Kosova' },
   'hero.subtitle':     { en: 'to your table.',       sq: 'në tryezën tuaj.' },
   'hero.desc':         { en: 'Vita is Kosovo\'s premier dairy — farm-fresh milk, yogurt, and cheese crafted with generations of tradition in the heart of the Balkans.',
@@ -1100,6 +1429,39 @@ const i18n = {
                          sq: 'Boronicat e egra nga malet e Kosovës të përziera me kos Vita dhe pak qumësht të freskët — i gjallë, i shëndetshëm, i shijshëm.' },
   'recipes.smoothie.time':{en: '5 min',                sq: '5 min' },
   'recipes.smoothie.level':{en: 'Quick',               sq: 'Shpejt' },
+  'contact.label':     { en: 'Contact Us',           sq: 'Na Kontaktoni' },
+  'contact.heading':   { en: 'Get in touch with Vita',sq: 'Lidhuni me Vitën' },
+  'contact.sub':       { en: "Have questions about our products, want to partner with us, or just want to say hello? We'd love to hear from you.",
+                         sq: 'Keni pyetje për produktet tona, dëshironi të bashkëpunoni me ne, apo thjesht doni të përshëndeteni? Do të donim të dëgjonim nga ju.' },
+  'contact.info':      { en: 'Reach Us',              sq: 'Na Gjeni' },
+  'contact.address_label':{en: 'Address',              sq: 'Adresa' },
+  'contact.phone_label':{ en: 'Phone',                sq: 'Telefoni' },
+  'contact.email_label':{ en: 'Email',                sq: 'Emaili' },
+  'contact.hours_label':{ en: 'Working Hours',        sq: 'Orari i Punës' },
+  'contact.hours':     { en: 'Mon–Fri: 8:00 – 18:00<br>Sat: 8:00 – 14:00',
+                         sq: 'Hën–Pre: 8:00 – 18:00<br>Sht: 8:00 – 14:00' },
+  'contact.form_title':{ en: 'Send a Message',        sq: 'Dërgo një Mesazh' },
+  'contact.name_placeholder':{en: 'Your Name',        sq: 'Emri Juaj' },
+  'contact.email_placeholder':{en: 'Your Email',      sq: 'Emaili Juaj' },
+  'contact.msg_placeholder':{en: 'Your Message',      sq: 'Mesazhi Juaj' },
+  'contact.send':      { en: 'Send Message',          sq: 'Dërgo Mesazhin' },
+  'news.label':        { en: 'News & Stories',        sq: 'Lajme dhe Tregime' },
+  'news.heading':      { en: "What's happening at Vita",sq: "Çfarë po ndodh në Vita" },
+  'news.sub':          { en: 'The latest from our farms, new products, community stories, and dairy industry updates.',
+                         sq: 'Të rejat më të fundit nga fermat tona, produktet e reja, tregimet e komunitetit dhe përditësimet e industrisë së bulmetit.' },
+  'news.readmore':     { en: 'Read more',             sq: 'Lexo më shumë' },
+  'news.cert.tag':     { en: 'Quality',               sq: 'Cilësi' },
+  'news.cert.title':   { en: 'Vita Earns EU Organic Certification', sq: 'Vita fiton Certifikimin Organik të BE-së' },
+  'news.cert.excerpt': { en: 'Our entire product line has been awarded EU organic certification, making Vita the first Kosovar dairy to achieve this milestone. A proud moment for our farmers.',
+                         sq: 'E gjithë linja e produkteve tona ka fituar certifikimin organik të BE-së, duke e bërë Vitën bulmetoren e parë kosovare që arrin këtë arritje. Një moment krenarie për fermerët tanë.' },
+  'news.farm.tag':     { en: 'Community',             sq: 'Komuniteti' },
+  'news.farm.title':   { en: '50 New Family Farms Join Vita Network', sq: '50 Ferma të Reja Familjare i Bashkohen Rrjetit Vita' },
+  'news.farm.excerpt': { en: "We're thrilled to welcome 50 new family farms from the Dukagjini region, expanding our network to over 350 partners and strengthening rural Kosovo's economy.",
+                         sq: 'Jemi të entuziazmuar të mirëpresim 50 ferma të reja familjare nga rajoni i Dukagjinit, duke zgjeruar rrjetin tonë në mbi 350 partnerë dhe duke forcuar ekonominë rurale të Kosovës.' },
+  'news.product.tag':  { en: 'New Product',           sq: 'Produkt i Ri' },
+  'news.product.title':{ en: 'Introducing Vita Mountain Yogurt', sq: 'Prezantojmë Kosin Malor Vita' },
+  'news.product.excerpt':{en: 'Our newest creation: a rich, high-protein yogurt made exclusively from milk collected at alpine pastures above 1,500m. Available in stores this summer.',
+                         sq: 'Krijimi ynë më i ri: një kos i pasur, me proteina të larta i bërë ekskluzivisht nga qumështi i mbledhur në kullotat alpine mbi 1,500m. Në dispozicion në dyqane këtë verë.' },
   'footer':            { en: '&copy; 2026 Vita Dairy Co. &mdash; Pristina, Kosovo. Made with <svg width="14" height="14" viewBox="0 0 16 16" fill="var(--yellow)"><path d="M8 14s-6-3.5-6-7.5A3.5 3.5 0 0 1 8 5a3.5 3.5 0 0 1 6 1.5c0 4-6 7.5-6 7.5z"/></svg> in the heart of the Balkans.',
                          sq: '&copy; 2026 Vita Dairy Co. &mdash; Prishtin&euml;, Kosov&euml;. B&euml;r&euml; me <svg width="14" height="14" viewBox="0 0 16 16" fill="var(--yellow)"><path d="M8 14s-6-3.5-6-7.5A3.5 3.5 0 0 1 8 5a3.5 3.5 0 0 1 6 1.5c0 4-6 7.5-6 7.5z"/></svg> n&euml; zem&euml;r t&euml; Ballkanit.' },
 };
@@ -1117,17 +1479,25 @@ function toggleLang() {
   document.documentElement.lang = currentLang;
 
   document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.dataset.i18n;
-    if (!i18n[key]) return;
-    const t = i18n[key][currentLang];
-    if (t === undefined) return;
-    // Footer uses innerHTML (has SVG inline), others use textContent
-    if (key === 'footer') {
-      el.innerHTML = t;
-    } else {
-      el.textContent = t;
-    }
-  });
+      const key = el.dataset.i18n;
+      if (!i18n[key]) return;
+      const t = i18n[key][currentLang];
+      if (t === undefined) return;
+      // Footer and contact.hours use innerHTML (have inline HTML)
+      if (key === 'footer' || key === 'contact.hours') {
+        el.innerHTML = t;
+      } else {
+        el.textContent = t;
+      }
+    });
+    // Update placeholder attributes
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.dataset.i18nPlaceholder;
+      if (!i18n[key]) return;
+      const t = i18n[key][currentLang];
+      if (t === undefined) return;
+      el.placeholder = t;
+    });
 }
 
 function openGame() {
@@ -1147,6 +1517,25 @@ document.addEventListener('keydown', function(e) {
     else closeGame();
   }
 });
+
+// ── CONTACT FORM ──
+function handleContact(e) {
+  e.preventDefault();
+  var form = e.target;
+  var btn = form.querySelector('button');
+  var orig = btn.textContent;
+  btn.textContent = currentLang === 'en' ? 'Sent!' : 'U dërgua!';
+  btn.style.background = '#059669';
+  btn.style.color = '#fff';
+  btn.disabled = true;
+  setTimeout(function() {
+    btn.textContent = orig;
+    btn.style.background = '';
+    btn.style.color = '';
+    btn.disabled = false;
+    form.reset();
+  }, 2000);
+}
 
 // ── RECIPE DATA & MODAL ──
 const recipes = {
